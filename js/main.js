@@ -3,29 +3,37 @@
 
   var $ = function (s) { return document.querySelector(s); };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var canHover = window.matchMedia && matchMedia('(hover:hover)').matches;
-  var root = document.documentElement;
+  var LOGO = 'favicon.svg';
 
-  /* huruf judul jatuh seperti brick */
+  /* huruf judul muncul dengan efek blur halus */
   var title = $('#title');
   'BLOXAVEZ'.split('').forEach(function (c, i) {
     var s = document.createElement('span');
     s.textContent = c;
-    s.style.setProperty('--d', (0.15 + i * 0.09) + 's');
-    s.style.setProperty('--r', ((i % 2 ? 1 : -1) * (6 + i)) + 'deg');
+    s.style.setProperty('--d', (0.2 + i * 0.07) + 's');
     title.appendChild(s);
   });
 
-  /* stud menyala mengikuti kursor / sentuhan */
-  addEventListener('pointermove', function (e) {
-    root.style.setProperty('--mx', e.clientX + 'px');
-    root.style.setProperty('--my', e.clientY + 'px');
-  }, { passive: true });
+  /* kilau specular pada kaca mengikuti kursor / sentuhan */
+  function light(e) {
+    var g = e.target.closest && e.target.closest('.glass');
+    if (!g) return;
+    var r = g.getBoundingClientRect();
+    g.style.setProperty('--lx', (e.clientX - r.left) + 'px');
+    g.style.setProperty('--ly', (e.clientY - r.top) + 'px');
+    if (e.pointerType === 'touch') {
+      g.classList.add('lit');
+      clearTimeout(g._t);
+      g._t = setTimeout(function () { g.classList.remove('lit'); }, 500);
+    }
+  }
+  addEventListener('pointermove', light, { passive: true });
+  addEventListener('pointerdown', light, { passive: true });
 
   /* loader */
   var curtain = $('#curtain'), count = $('#count'), n = 0;
   var tick = setInterval(function () {
-    n += reduce ? 100 : 7;
+    n += reduce ? 100 : 8;
     if (n >= 100) {
       n = 100; clearInterval(tick);
       setTimeout(function () { curtain.classList.add('out'); document.body.classList.add('go'); }, 250);
@@ -33,11 +41,11 @@
     count.textContent = n;
   }, 40);
 
-  /* pembuat media (foto / video / placeholder) */
+  /* pembuat media (foto / video / placeholder) untuk detail */
   function media(m, i, full) {
     if (!m.src) {
       var d = document.createElement('div');
-      d.className = 'ph';
+      d.className = 'ph big-ph';
       d.style.setProperty('--a', ((i * 47) % 180 + 90) + 'deg');
       d.textContent = m.t === 'video' ? 'Tambahkan video di sini' : 'Tambahkan foto di sini';
       return d;
@@ -53,90 +61,131 @@
     im.src = m.src; im.alt = ''; im.loading = 'lazy';
     return im;
   }
-/* ambil isi folder Google Drive */
-var driveCache = {}, hoverIdx = -1;
-function driveFiles(id) {
-  if (!CONFIG.driveApiKey) return Promise.resolve(null);
-  if (!driveCache[id]) {
-    var url = 'https://www.googleapis.com/drive/v3/files?q=' +
-      encodeURIComponent("'" + id + "' in parents and trashed=false") +
-      '&fields=files(id,name,mimeType)&orderBy=name&pageSize=50&key=' + CONFIG.driveApiKey;
-    driveCache[id] = fetch(url)
-      .then(function (r) { if (!r.ok) throw new Error('drive'); return r.json(); })
-      .then(function (j) { return (j.files || []).filter(function (f) { return /^(video|image)\//.test(f.mimeType); }); })
-      .catch(function () { return null; });
+
+  /* ambil isi folder Google Drive */
+  var driveCache = {};
+  function driveFiles(id) {
+    if (!CONFIG.driveApiKey) return Promise.resolve(null);
+    if (!driveCache[id]) {
+      var url = 'https://www.googleapis.com/drive/v3/files?q=' +
+        encodeURIComponent("'" + id + "' in parents and trashed=false") +
+        '&fields=files(id,name,mimeType)&orderBy=name&pageSize=50&key=' + CONFIG.driveApiKey;
+      driveCache[id] = fetch(url)
+        .then(function (r) { if (!r.ok) throw new Error('drive'); return r.json(); })
+        .then(function (j) { return (j.files || []).filter(function (f) { return /^(video|image)\//.test(f.mimeType); }); })
+        .catch(function () { return null; });
+    }
+    return driveCache[id];
   }
-  return driveCache[id];
-}
-function thumb(id) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1200'; }
-function addDrive(id) {
-  var holder = document.createElement('div');
-  mIn.appendChild(holder);
-  function folderEmbed() {
-    var f = document.createElement('iframe');
-    f.className = 'folder'; f.loading = 'lazy'; f.title = 'Folder showcase';
-    f.src = 'https://drive.google.com/embeddedfolderview?id=' + id + '#grid';
-    holder.className = ''; holder.replaceChildren(f);
-  }
-  if (!CONFIG.driveApiKey) { folderEmbed(); return; }
-  holder.className = 'note'; holder.textContent = 'Memuat showcase...';
-  driveFiles(id).then(function (files) {
-    if (!files) { folderEmbed(); return; }
-    holder.className = ''; holder.replaceChildren();
-    if (!files.length) { holder.className = 'note'; holder.textContent = 'Showcase belum tersedia.'; return; }
-    files.forEach(function (f) {
-      var box = document.createElement('div'); box.className = 'm';
-      if (/^video\//.test(f.mimeType)) {
-        var fr = document.createElement('iframe');
-        fr.src = 'https://drive.google.com/file/d/' + f.id + '/preview';
-        fr.allow = 'autoplay; fullscreen'; fr.allowFullscreen = true; fr.loading = 'lazy'; fr.title = f.name;
-        box.appendChild(fr);
-      } else {
-        var im = document.createElement('img'); im.src = thumb(f.id); im.alt = f.name; im.loading = 'lazy';
-        box.appendChild(im);
-      }
-      holder.appendChild(box);
+  function thumb(id, w) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (w || 1200); }
+
+  var modal = $('#modal'), sheet = $('#sheet'), mIn = $('#modalIn');
+
+  function addDrive(id) {
+    var holder = document.createElement('div');
+    mIn.appendChild(holder);
+    function folderEmbed() {
+      var f = document.createElement('iframe');
+      f.className = 'folder'; f.loading = 'lazy'; f.title = 'Folder showcase';
+      f.src = 'https://drive.google.com/embeddedfolderview?id=' + id + '#grid';
+      holder.className = ''; holder.replaceChildren(f);
+    }
+    if (!CONFIG.driveApiKey) { folderEmbed(); return; }
+    holder.className = 'note'; holder.textContent = 'Memuat showcase...';
+    driveFiles(id).then(function (files) {
+      if (!files) { folderEmbed(); return; }
+      holder.className = ''; holder.replaceChildren();
+      if (!files.length) { holder.className = 'note'; holder.textContent = 'Showcase belum tersedia.'; return; }
+      files.forEach(function (f) {
+        var box = document.createElement('div'); box.className = 'm';
+        if (/^video\//.test(f.mimeType)) {
+          var fr = document.createElement('iframe');
+          fr.src = 'https://drive.google.com/file/d/' + f.id + '/preview';
+          fr.allow = 'autoplay; fullscreen'; fr.allowFullscreen = true; fr.loading = 'lazy'; fr.title = f.name;
+          box.appendChild(fr);
+        } else {
+          var im = document.createElement('img'); im.src = thumb(f.id); im.alt = f.name; im.loading = 'lazy';
+          box.appendChild(im);
+        }
+        holder.appendChild(box);
+      });
     });
-  });
-}
-  /* daftar project + cuplikan hover */
-  var list = $('#list'), peek = $('#peek');
+  }
+
+  /* daftar project: kartu kaca dengan thumbnail */
+  var list = $('#list');
+  var PLAY = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z"/></svg>';
+
+  function setThumb(box, src, isVideo) {
+    var im = document.createElement('img');
+    im.className = 'pic'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+    im.referrerPolicy = 'no-referrer';
+    im.onload = function () { im.classList.add('ok'); };
+    im.onerror = function () { im.remove(); };
+    im.src = src;
+    box.insertBefore(im, box.firstChild);
+    if (isVideo) {
+      var p = document.createElement('span'); p.className = 'play'; p.innerHTML = PLAY;
+      box.appendChild(p);
+    }
+  }
+
+  var cards = [];
   WORKS.forEach(function (w, i) {
     var b = document.createElement('button');
-    b.className = 'row';
-    b.innerHTML = '<b></b><span></span><span></span>';
-    b.children[0].textContent = w.title;
-    b.children[1].textContent = w.cat;
-    b.children[2].textContent = w.year;
-    if (canHover) {
-      b.addEventListener('pointerenter', function () {
-        hoverIdx = i;
-peek.replaceChildren(media((w.media && w.media[0]) || { t: 'img', src: '' }, i, false));
-if (w.drive) driveFiles(w.drive).then(function (f) {
-  if (f && f.length && hoverIdx === i) { var t = document.createElement('img'); t.src = thumb(f[0].id); t.alt = ''; peek.replaceChildren(t); }
-});
-        peek.classList.add('on');
-        var v = peek.querySelector('video'); if (v) v.play().catch(function () {});
+    b.className = 'card glass';
+    b.type = 'button';
+    b.innerHTML =
+      '<div class="thumb"><div class="ph"><img src="' + LOGO + '" alt=""></div><span class="tag"></span></div>' +
+      '<div class="meta-row"><b></b><span class="yr"></span></div>' +
+      '<p class="blurb"></p>';
+    var box = b.querySelector('.thumb');
+    box.style.setProperty('--a', ((i * 47) % 180 + 90) + 'deg');
+    box.querySelector('.ph').style.setProperty('--a', ((i * 47) % 180 + 90) + 'deg');
+    b.querySelector('.tag').textContent = w.cat;
+    b.querySelector('b').textContent = w.title;
+    b.querySelector('.yr').textContent = w.year;
+    b.querySelector('.blurb').textContent = w.desc;
+    b.setAttribute('aria-label', 'Buka project ' + w.title);
+
+    /* sumber thumbnail: w.thumb, media pertama, atau file pertama di folder Drive */
+    if (w.thumb) setThumb(box, w.thumb, false);
+    else if (w.media && w.media[0] && w.media[0].src) setThumb(box, w.media[0].src, w.media[0].t === 'video');
+    else if (w.drive) {
+      driveFiles(w.drive).then(function (files) {
+        if (!files || !files.length) return;
+        var first = files.filter(function (f) { return /^image\//.test(f.mimeType); })[0] || files[0];
+        setThumb(box, thumb(first.id, 800), /^video\//.test(first.mimeType));
       });
-      b.addEventListener('pointerleave', function () { peek.classList.remove('on'); });
     }
+
     b.addEventListener('click', function () { openWork(i); });
     list.appendChild(b);
+    cards.push(b);
   });
 
-  if (canHover) {
-    var px = 0, py = 0, tx = 0, ty = 0;
-    addEventListener('pointermove', function (e) { tx = e.clientX + 190; ty = e.clientY; }, { passive: true });
-    (function loop() {
-      px += (tx - px) * 0.14; py += (ty - py) * 0.14;
-      peek.style.left = px + 'px'; peek.style.top = py + 'px';
-      peek.style.transform = 'translate(-50%,-50%) scale(' + (peek.classList.contains('on') ? 1 : 0.85) + ')';
-      requestAnimationFrame(loop);
-    })();
+  /* kartu muncul bertahap saat di-scroll */
+  function reveal(el, delay) {
+    setTimeout(function () {
+      el.classList.add('in');
+      setTimeout(function () { el.classList.add('done'); }, 900);
+    }, delay || 0);
+  }
+  if (reduce || !('IntersectionObserver' in window)) {
+    cards.forEach(function (c) { c.classList.add('in', 'done'); });
+  } else {
+    var seen = 0;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        reveal(en.target, (seen++ % 3) * 90);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    cards.forEach(function (c) { io.observe(c); });
   }
 
   /* detail project */
-  var modal = $('#modal'), mIn = $('#modalIn');
   function openWork(i) {
     var w = WORKS[i];
     mIn.replaceChildren();
@@ -150,21 +199,42 @@ if (w.drive) driveFiles(w.drive).then(function (f) {
       mIn.appendChild(box);
     });
     if (w.drive) addDrive(w.drive);
-    peek.classList.remove('on');
-    modal.classList.add('on'); modal.setAttribute('aria-hidden', 'false'); modal.scrollTop = 0;
+    modal.classList.add('on'); modal.setAttribute('aria-hidden', 'false'); mIn.scrollTop = 0;
     document.body.style.overflow = 'hidden';
-    $('#close').focus();
+    $('#close').focus({ preventScroll: true });
   }
   function closeWork() {
+    if (!modal.classList.contains('on')) return;
     modal.classList.remove('on'); modal.setAttribute('aria-hidden', 'true');
+    sheet.style.transform = '';
     document.body.style.overflow = '';
     modal.querySelectorAll('video').forEach(function (v) { v.pause(); });
-    modal.querySelectorAll('iframe').forEach(function (f) { f.remove(); });
+    setTimeout(function () { if (!modal.classList.contains('on')) modal.querySelectorAll('iframe').forEach(function (f) { f.remove(); }); }, 650);
   }
   $('#close').addEventListener('click', closeWork);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeWork(); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWork(); });
 
-  /* pindah halaman dengan tirai */
+  /* geser ke bawah untuk menutup (HP / iPad) */
+  (function () {
+    var y0 = null, dy = 0;
+    sheet.addEventListener('touchstart', function (e) {
+      if (mIn.scrollTop <= 0 && innerWidth < 900) { y0 = e.touches[0].clientY; dy = 0; sheet.style.transition = 'none'; }
+    }, { passive: true });
+    sheet.addEventListener('touchmove', function (e) {
+      if (y0 === null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy > 0) sheet.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: true });
+    sheet.addEventListener('touchend', function () {
+      if (y0 === null) return;
+      sheet.style.transition = '';
+      if (dy > 110) closeWork(); else sheet.style.transform = '';
+      y0 = null;
+    });
+  })();
+
+  /* pindah halaman dengan tirai kaca */
   function swap(name) {
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === name); });
     scrollTo(0, 0);
@@ -172,12 +242,12 @@ if (w.drive) driveFiles(w.drive).then(function (f) {
   function show(name, instant, noPush) {
     if (!noPush && location.hash !== '#' + name) history.pushState(null, '', '#' + name);
     if (instant || reduce) { swap(name); return; }
-    curtain.classList.add('in'); curtain.classList.remove('out'); curtain.style.transform = 'translateY(0)';
+    curtain.classList.remove('out'); curtain.classList.add('in');
     count.textContent = name === 'order' ? 'Order' : 'BLOXAVEZ';
     setTimeout(function () {
       swap(name);
-      curtain.style.transform = ''; curtain.classList.add('out'); curtain.classList.remove('in');
-    }, 650);
+      curtain.classList.add('out'); curtain.classList.remove('in');
+    }, 420);
   }
   document.addEventListener('click', function (e) {
     var g = e.target.closest('[data-go]');
@@ -192,31 +262,8 @@ if (w.drive) driveFiles(w.drive).then(function (f) {
   function fromHash() { return location.hash === '#order' ? 'order' : 'home'; }
   addEventListener('popstate', function () { closeWork(); show(fromHash(), true, true); });
   if (fromHash() === 'order') swap('order');
-  /* format pesan order untuk Discord (embed) */
-  function clip(t, n) { t = String(t || '').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
-  function orderPayload(d, svc, id) {
-    var unix = Math.floor(Date.now() / 1000);
-    return {
-      username: 'BLOXAVEZ DEV Order',
-      allowed_mentions: { parse: [] },
-      embeds: [{
-        title: 'Order baru ' + id,
-        color: 16739347,
-        fields: [
-          { name: 'Nama', value: clip(d.get('nama'), 200) || '-', inline: true },
-          { name: 'Username Discord', value: clip(d.get('discord'), 100) || '-', inline: true },
-          { name: 'Waktu order', value: '<t:' + unix + ':F>\n<t:' + unix + ':R>' },
-          { name: 'Layanan', value: clip(svc, 200) || '-', inline: true },
-          { name: 'Budget', value: clip(d.get('budget'), 100) || '-', inline: true },
-          { name: 'Deadline', value: clip(d.get('deadline'), 100) || '-', inline: true },
-          { name: 'Deskripsi project', value: clip(d.get('desc'), 1000) || '-' }
-        ],
-        footer: { text: 'BLOXAVEZ DEV' },
-        timestamp: new Date().toISOString()
-      }]
-    };
-  }
-  /* form order -> Discord */
+
+  /* form order */
   $('#discordLink').href = CONFIG.discordInvite;
   $('#form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -228,7 +275,6 @@ if (w.drive) driveFiles(w.drive).then(function (f) {
       return;
     }
     var svc = d.getAll('svc').join(', ') || 'Belum dipilih';
-        var id = 'BLX-' + Date.now().toString(36).toUpperCase().slice(-5);
     var msg = [
       '**ORDER BARU: BLOXAVEZ DEV**',
       'Nama: ' + d.get('nama'),
@@ -239,6 +285,8 @@ if (w.drive) driveFiles(w.drive).then(function (f) {
       'Deskripsi:',
       d.get('desc')
     ].join('\n');
+
+    /* order dikirim lewat /api/order (webhook disimpan di server, tidak terlihat publik) */
     if (CONFIG.orderApi) {
       fetch(CONFIG.orderApi, {
         method: 'POST',
@@ -258,22 +306,8 @@ if (w.drive) driveFiles(w.drive).then(function (f) {
       });
       return;
     }
-    if (CONFIG.webhook) {
-      fetch(CONFIG.webhook, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(orderPayload(d, svc, id))
-      }).then(function (r) {
-        if (!r.ok) throw new Error('bad');
-                st.textContent = 'Terkirim dengan nomor order ' + id + '. Aku akan balas lewat Discord.';
-        f.reset();
-      }).catch(function () {
-        st.classList.add('err');
-        st.textContent = 'Gagal mengirim. Coba lagi, atau chat langsung lewat Discord.';
-      });
-      return;
-    }
 
+    /* cadangan: salin pesan lalu buka Discord */
     function openDiscord(text) {
       st.textContent = text;
       window.open(CONFIG.discordInvite, '_blank', 'noopener');
