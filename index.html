@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLOXAVEZ DEV | Roblox Developer</title>
+<meta name="description" content="Portofolio Roblox developer: sistem game, UI, dan cinematic. Terima order lewat Discord.">
+<meta name="theme-color" content="#0d0d0d">
+<meta property="og:title" content="BLOXAVEZ DEV">
+<meta property="og:description" content="Roblox developer: sistem game, UI, dan cinematic.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="curtain" id="curtain"><span id="count">0</span></div>
+<div class="studs" aria-hidden="true"></div>
+
+<header>
+  <button class="logo" data-go="home" aria-label="Ke beranda">BLOXAVEZ<i>.</i>DEV</button>
+  <nav aria-label="Navigasi utama">
+    <button data-scroll="works">Project</button>
+    <button data-scroll="services">Layanan</button>
+    <button class="cta" data-go="order">Order</button>
+  </nav>
+</header>
+
+<main>
+  <!-- HOME -->
+  <div class="view on" id="home">
+    <div class="hero">
+      <h1 id="title" aria-label="BLOXAVEZ"></h1>
+      <h2>Roblox developer.</h2>
+      <p>Sistem game, UI, dan cinematic yang dibangun rapi, dikerjakan satu orang dari awal sampai selesai.</p>
+    </div>
+
+    <section class="works" id="works">
+      <h3>Project</h3>
+      <p class="lead">Arahkan kursor untuk melihat cuplikan. Klik atau ketuk untuk melihat foto, video, dan penjelasannya.</p>
+      <div class="list" id="list"></div>
+    </section>
+
+    <section id="services">
+      <h3>Yang bisa aku kerjakan</h3>
+      <div class="svc">
+        <div><h4>Sistem game</h4><p>Fishing, mining, shop, quest, ekonomi, dan data store. Dibuat modular supaya mudah dikembangkan.</p></div>
+        <div><h4>UI dan UX</h4><p>Tampilan rapi di laptop maupun HP, lengkap dengan animasi yang halus.</p></div>
+        <div><h4>Cinematic</h4><p>Cutscene, kamera, dan urutan adegan untuk momen spesial di mapmu.</p></div>
+        <div><h4>Perbaikan dan optimasi</h4><p>Script lambat, bug, atau sistem lama yang perlu dirapikan.</p></div>
+      </div>
+    </section>
+
+    <section class="big">
+      <h3>Punya ide untuk game-mu?</h3>
+      <button class="btn" data-go="order">Mulai order</button>
+    </section>
+    <footer><span>BLOXAVEZ DEV</span><span>Terima order lewat Discord</span></footer>
+  </div>
+
+  <!-- ORDER -->
+  <div class="view" id="order">
+    <div class="order">
+      <div>
+        <h3>Ceritakan project-mu.</h3>
+        <p class="lead">Isi singkat saja. Setelah dikirim, pesanmu masuk ke Discord dan aku balas di sana untuk bahas detail dan harga.</p>
+        <a class="plain" id="discordLink" href="#" target="_blank" rel="noopener">Atau chat langsung di Discord</a>
+      </div>
+      <form id="form" novalidate>
+        <label>Nama<input name="nama" required autocomplete="name"></label>
+        <label>Username Discord<input name="discord" required placeholder="contoh: avxsed"></label>
+        <div class="lab">Jenis layanan
+          <div class="chips">
+            <label><input type="checkbox" name="svc" value="Sistem game"><span>Sistem game</span></label>
+            <label><input type="checkbox" name="svc" value="UI dan UX"><span>UI dan UX</span></label>
+            <label><input type="checkbox" name="svc" value="Cinematic"><span>Cinematic</span></label>
+            <label><input type="checkbox" name="svc" value="Perbaikan"><span>Perbaikan</span></label>
+          </div>
+        </div>
+        <label>Budget
+          <select name="budget">
+            <option>Belum tahu</option>
+            <option>Di bawah Rp100.000</option>
+            <option>Rp100.000 sampai Rp500.000</option>
+            <option>Rp500.000 sampai Rp1.000.000</option>
+            <option>Di atas Rp1.000.000</option>
+          </select>
+        </label>
+        <label>Deadline<input name="deadline" placeholder="contoh: 2 minggu, atau fleksibel"></label>
+        <label>Deskripsi project<textarea name="desc" required placeholder="Apa yang ingin dibuat, referensi, dan hal penting lainnya"></textarea></label>
+        <button class="btn" type="submit">Kirim ke Discord</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div class="peek" id="peek"></div>
+<div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <button class="close" id="close">Tutup</button>
+  <div class="in" id="modalIn"></div>
+</div>
+
+<noscript><p style="position:relative;z-index:5;padding:120px 24px">Aktifkan JavaScript untuk melihat portofolio ini.</p></noscript>
+<script src="js/config.js"></script>
+<script src="js/works.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
