@@ -53,7 +53,52 @@
     im.src = m.src; im.alt = ''; im.loading = 'lazy';
     return im;
   }
-
+/* ambil isi folder Google Drive */
+var driveCache = {}, hoverIdx = -1;
+function driveFiles(id) {
+  if (!CONFIG.driveApiKey) return Promise.resolve(null);
+  if (!driveCache[id]) {
+    var url = 'https://www.googleapis.com/drive/v3/files?q=' +
+      encodeURIComponent("'" + id + "' in parents and trashed=false") +
+      '&fields=files(id,name,mimeType)&orderBy=name&pageSize=50&key=' + CONFIG.driveApiKey;
+    driveCache[id] = fetch(url)
+      .then(function (r) { if (!r.ok) throw new Error('drive'); return r.json(); })
+      .then(function (j) { return (j.files || []).filter(function (f) { return /^(video|image)\//.test(f.mimeType); }); })
+      .catch(function () { return null; });
+  }
+  return driveCache[id];
+}
+function thumb(id) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1200'; }
+function addDrive(id) {
+  var holder = document.createElement('div');
+  mIn.appendChild(holder);
+  function folderEmbed() {
+    var f = document.createElement('iframe');
+    f.className = 'folder'; f.loading = 'lazy'; f.title = 'Folder showcase';
+    f.src = 'https://drive.google.com/embeddedfolderview?id=' + id + '#grid';
+    holder.className = ''; holder.replaceChildren(f);
+  }
+  if (!CONFIG.driveApiKey) { folderEmbed(); return; }
+  holder.className = 'note'; holder.textContent = 'Memuat showcase...';
+  driveFiles(id).then(function (files) {
+    if (!files) { folderEmbed(); return; }
+    holder.className = ''; holder.replaceChildren();
+    if (!files.length) { holder.className = 'note'; holder.textContent = 'Showcase belum tersedia.'; return; }
+    files.forEach(function (f) {
+      var box = document.createElement('div'); box.className = 'm';
+      if (/^video\//.test(f.mimeType)) {
+        var fr = document.createElement('iframe');
+        fr.src = 'https://drive.google.com/file/d/' + f.id + '/preview';
+        fr.allow = 'autoplay; fullscreen'; fr.allowFullscreen = true; fr.loading = 'lazy'; fr.title = f.name;
+        box.appendChild(fr);
+      } else {
+        var im = document.createElement('img'); im.src = thumb(f.id); im.alt = f.name; im.loading = 'lazy';
+        box.appendChild(im);
+      }
+      holder.appendChild(box);
+    });
+  });
+}
   /* daftar project + cuplikan hover */
   var list = $('#list'), peek = $('#peek');
   WORKS.forEach(function (w, i) {
@@ -65,7 +110,11 @@
     b.children[2].textContent = w.year;
     if (canHover) {
       b.addEventListener('pointerenter', function () {
-        peek.replaceChildren(media(w.media[0], i, false));
+        hoverIdx = i;
+peek.replaceChildren(media((w.media && w.media[0]) || { t: 'img', src: '' }, i, false));
+if (w.drive) driveFiles(w.drive).then(function (f) {
+  if (f && f.length && hoverIdx === i) { var t = document.createElement('img'); t.src = thumb(f[0].id); t.alt = ''; peek.replaceChildren(t); }
+});
         peek.classList.add('on');
         var v = peek.querySelector('video'); if (v) v.play().catch(function () {});
       });
@@ -95,11 +144,12 @@
     var meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = w.cat + ', ' + w.year;
     var p = document.createElement('p'); p.textContent = w.desc;
     mIn.append(h, meta, p);
-    w.media.forEach(function (m, k) {
+    (w.media || []).forEach(function (m, k) {
       var box = document.createElement('div'); box.className = 'm';
       box.appendChild(media(m, i + k, true));
       mIn.appendChild(box);
     });
+    if (w.drive) addDrive(w.drive);
     peek.classList.remove('on');
     modal.classList.add('on'); modal.setAttribute('aria-hidden', 'false'); modal.scrollTop = 0;
     document.body.style.overflow = 'hidden';
@@ -109,6 +159,7 @@
     modal.classList.remove('on'); modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     modal.querySelectorAll('video').forEach(function (v) { v.pause(); });
+    modal.querySelectorAll('iframe').forEach(function (f) { f.remove(); });
   }
   $('#close').addEventListener('click', closeWork);
   addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWork(); });
