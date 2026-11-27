@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/extras.css">
   <link rel="stylesheet" href="css/ui2.css">
+  <link rel="stylesheet" href="css/order2.css">
 </head>
 <body>
 <div class="curtain" id="curtain"><img src="favicon.svg" alt=""><span id="count">0</span></div>
@@ -88,39 +89,99 @@
     <footer><span><img src="favicon.svg" alt="">BLOXAVEZ DEV</span><span>Terima order lewat Discord</span></footer>
   </div>
 
-  <!-- ORDER -->
+   <!-- ORDER -->
   <div class="view" id="order">
     <div class="order">
-      <div>
-        <div class="eyebrow">Order</div>
-        <h3>Ceritakan project-mu.</h3>
-        <p class="lead">Isi singkat saja. Setelah dikirim, pesanmu masuk ke Discord dan aku balas di sana untuk bahas detail dan harga.</p>
+      <aside class="o-side">
+        <div>
+          <div class="eyebrow">Order</div>
+          <h3>Ceritakan project-mu.</h3>
+          <p class="lead">Isi semua kolom dengan jelas. Setelah dikirim, pesanmu masuk ke Discord dan aku balas di sana untuk bahas detail dan harga.</p>
+        </div>
+        <ol class="steps glass">
+          <li><i>1</i><div><b>Isi form</b><span>Semua kolom wajib diisi supaya aku langsung paham kebutuhanmu.</span></div></li>
+          <li><i>2</i><div><b>Pesan masuk ke Discord</b><span>Kamu dapat nomor order sebagai bukti.</span></div></li>
+          <li><i>3</i><div><b>Diskusi dan harga</b><span>Detail, estimasi, dan harga dibahas lewat Discord.</span></div></li>
+        </ol>
         <a class="plain glass" id="discordLink" href="#" target="_blank" rel="noopener">Atau chat langsung di Discord</a>
-      </div>
-      <form id="form" class="glass" novalidate>
-        <label>Nama<input name="nama" required autocomplete="name"></label>
-        <label>Username Discord<input name="discord" required placeholder="contoh: avxsed" autocapitalize="off" autocorrect="off"></label>
-        <div class="lab">Jenis layanan
+      </aside>
+
+      <form id="form" class="glass" novalidate autocomplete="on">
+        <div class="f-head"><h4>Form order</h4><span class="f-prog" aria-hidden="true"><i id="prog"></i></span></div>
+
+        <div class="f-row">
+          <div class="field" data-f="nama">
+            <label class="lt req" for="f-nama">Nama</label>
+            <input id="f-nama" name="nama" maxlength="40" autocomplete="name" placeholder="Nama kamu" aria-describedby="e-nama">
+            <small class="err" id="e-nama"></small>
+          </div>
+          <div class="field" data-f="discord">
+            <label class="lt req" for="f-discord">Username Discord</label>
+            <input id="f-discord" name="discord" maxlength="33" placeholder="@avxsed" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="e-discord">
+            <small class="hint">Diawali @, huruf kecil, tanpa spasi.</small>
+            <small class="err" id="e-discord"></small>
+          </div>
+        </div>
+
+        <div class="field" data-f="svc">
+          <div class="lt req">Jenis layanan</div>
           <div class="chips">
             <label><input type="checkbox" name="svc" value="Sistem game"><span>Sistem game</span></label>
             <label><input type="checkbox" name="svc" value="UI dan UX"><span>UI dan UX</span></label>
             <label><input type="checkbox" name="svc" value="Cinematic"><span>Cinematic</span></label>
             <label><input type="checkbox" name="svc" value="Perbaikan"><span>Perbaikan</span></label>
           </div>
+          <small class="err" id="e-svc"></small>
         </div>
-        <label>Budget
-          <select name="budget">
-            <option>Belum tahu</option>
-            <option>Di bawah Rp100.000</option>
-            <option>Rp100.000 sampai Rp500.000</option>
-            <option>Rp500.000 sampai Rp1.000.000</option>
-            <option>Di atas Rp1.000.000</option>
-          </select>
-        </label>
-        <label>Deadline<input name="deadline" placeholder="contoh: 2 minggu, atau fleksibel"></label>
-        <label>Deskripsi project<textarea name="desc" required placeholder="Apa yang ingin dibuat, referensi, dan hal penting lainnya"></textarea></label>
-        <button class="btn" type="submit">Kirim ke Discord</button>
+
+        <div class="f-row">
+          <div class="field" data-f="budget">
+            <label class="lt req" for="f-budget">Budget</label>
+            <select id="f-budget" name="budget" aria-describedby="e-budget">
+              <option value="" disabled selected>Pilih budget</option>
+              <option value="Belum tahu">Belum tahu</option>
+              <option value="Di bawah Rp100.000">Di bawah Rp100.000</option>
+              <option value="Rp100.000 sampai Rp500.000">Rp100.000 sampai Rp500.000</option>
+              <option value="Rp500.000 sampai Rp1.000.000">Rp500.000 sampai Rp1.000.000</option>
+              <option value="Di atas Rp1.000.000">Di atas Rp1.000.000</option>
+            </select>
+            <small class="err" id="e-budget"></small>
+          </div>
+          <div class="field" data-f="deadline">
+            <label class="lt req" for="f-deadline">Deadline</label>
+            <input id="f-deadline" name="deadline" maxlength="40" placeholder="contoh: 2 minggu" aria-describedby="e-deadline">
+            <div class="quick">
+              <button type="button" data-q="1 minggu">1 minggu</button>
+              <button type="button" data-q="2 minggu">2 minggu</button>
+              <button type="button" data-q="1 bulan">1 bulan</button>
+              <button type="button" data-q="Fleksibel">Fleksibel</button>
+            </div>
+            <small class="err" id="e-deadline"></small>
+          </div>
+        </div>
+
+        <div class="field" data-f="desc">
+          <label class="lt req" for="f-desc">Deskripsi project</label>
+          <textarea id="f-desc" name="desc" maxlength="1500" placeholder="Apa yang ingin dibuat, fitur utama, referensi, dan hal penting lainnya (minimal 30 karakter)" aria-describedby="e-desc"></textarea>
+          <div class="cnt"><span id="cnt">0/1500</span></div>
+          <small class="err" id="e-desc"></small>
+        </div>
+
+        <div class="field" data-f="ok">
+          <label class="agree"><input type="checkbox" name="ok"><span class="box"></span><span>Aku paham harga dan detail dibahas lewat Discord setelah order dikirim.</span></label>
+          <small class="err" id="e-ok"></small>
+        </div>
+
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn send" type="submit"><span>Kirim ke Discord</span></button>
         <div class="status" id="status" role="status" aria-live="polite"></div>
+
+        <div class="sentbox" aria-live="polite">
+          <span class="okc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <h4>Order terkirim</h4>
+          <p id="sentText"></p>
+          <button type="button" class="btn ghost" id="again">Kirim order lain</button>
+        </div>
       </form>
     </div>
   </div>
@@ -141,5 +202,7 @@
   <script src="js/extras.js"></script>
   <script src="js/fix.js"></script>
   <script src="js/ui2.js"></script>
+  <script src="js/order2.js"></script>
+<script src="js/support.js"></script>
 </body>
 </html>
