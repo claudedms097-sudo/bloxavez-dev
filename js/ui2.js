@@ -6,12 +6,31 @@
 
   /* --- dock: atas saat di puncak, bawah saat di-scroll (hanya HP) --- */
   var mq = matchMedia('(max-width:700px)');
+  var moving = false;
   function dock() {
-    var low = mq.matches && (header.classList.contains('low') ? scrollY > 20 : scrollY > 80);
-    if (header.classList.contains('low') === low) return;
+    if (moving) return;
+    var y = Math.max(0, scrollY);           /* abaikan rubber-band iOS */
+    var isLow = header.classList.contains('low');
+    var low = mq.matches && (isLow ? y > 20 : y > 80);
+    if (low === isLow) return;
+
+    var first = header.getBoundingClientRect().top;
     header.classList.toggle('low', low);
+    var dy = first - header.getBoundingClientRect().top;
+
+    function done() {
+      header.classList.remove('swap');
+      moving = false;
+      dock();                                /* cek ulang posisi scroll terakhir */
+    }
+    if (!header.animate || !dy) { done(); return; }
+
+    moving = true;
     header.classList.add('swap');
-    setTimeout(function () { header.classList.remove('swap'); }, 800);
+    header.animate(
+      [{ transform: 'translate3d(0,' + dy + 'px,0)' }, { transform: 'translate3d(0,0,0)' }],
+      { duration: 700, easing: 'cubic-bezier(.32,1.15,.4,1)' }
+    ).onfinish = done;
   }
   if (header) {
     addEventListener('scroll', dock, { passive: true });
