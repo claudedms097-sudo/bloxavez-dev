@@ -4,7 +4,7 @@ var CONFIG = {
   discordInvite: 'https://discord.gg/TmnU48Yfw',
 
   // Link logo (persegi tidak masalah, otomatis dipotong jadi lingkaran)
-  logo: 'https://i.postimg.cc/GhGyLb66/Bloxavez-Metallic-Development-Logo.png',
+  logo: 'Bloxavez Metallic Development Logo.png',
 
   // API key Google Drive agar video di folder tampil otomatis. Kosongkan ('') untuk pakai tampilan folder biasa.
   driveApiKey: 'AIzaSyCuNEAA2fxm45NUlqlcT9a11yf0oGt9z9I',
