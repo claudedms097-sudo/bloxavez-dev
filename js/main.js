@@ -15,17 +15,22 @@
   });
 
   /* kilau specular pada kaca mengikuti kursor / sentuhan */
+  var lraf = 0;
   function light(e) {
     var g = e.target.closest && e.target.closest('.glass');
-    if (!g) return;
-    var r = g.getBoundingClientRect();
-    g.style.setProperty('--lx', (e.clientX - r.left) + 'px');
-    g.style.setProperty('--ly', (e.clientY - r.top) + 'px');
-    if (e.pointerType === 'touch') {
-      g.classList.add('lit');
-      clearTimeout(g._t);
-      g._t = setTimeout(function () { g.classList.remove('lit'); }, 500);
-    }
+    if (!g || lraf) return;
+    var x = e.clientX, y = e.clientY, touch = e.pointerType === 'touch';
+    lraf = requestAnimationFrame(function () {
+      lraf = 0;
+      var r = g.getBoundingClientRect();
+      g.style.setProperty('--lx', (x - r.left) + 'px');
+      g.style.setProperty('--ly', (y - r.top) + 'px');
+      if (touch) {
+        g.classList.add('lit');
+        clearTimeout(g._t);
+        g._t = setTimeout(function () { g.classList.remove('lit'); }, 500);
+      }
+    });
   }
   addEventListener('pointermove', light, { passive: true });
   addEventListener('pointerdown', light, { passive: true });
