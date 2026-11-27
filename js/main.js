@@ -192,7 +192,30 @@ if (w.drive) driveFiles(w.drive).then(function (f) {
   function fromHash() { return location.hash === '#order' ? 'order' : 'home'; }
   addEventListener('popstate', function () { closeWork(); show(fromHash(), true, true); });
   if (fromHash() === 'order') swap('order');
-
+  /* format pesan order untuk Discord (embed) */
+  function clip(t, n) { t = String(t || '').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+  function orderPayload(d, svc, id) {
+    var unix = Math.floor(Date.now() / 1000);
+    return {
+      username: 'BLOXAVEZ DEV Order',
+      allowed_mentions: { parse: [] },
+      embeds: [{
+        title: 'Order baru ' + id,
+        color: 16739347,
+        fields: [
+          { name: 'Nama', value: clip(d.get('nama'), 200) || '-', inline: true },
+          { name: 'Username Discord', value: clip(d.get('discord'), 100) || '-', inline: true },
+          { name: 'Waktu order', value: '<t:' + unix + ':F>\n<t:' + unix + ':R>' },
+          { name: 'Layanan', value: clip(svc, 200) || '-', inline: true },
+          { name: 'Budget', value: clip(d.get('budget'), 100) || '-', inline: true },
+          { name: 'Deadline', value: clip(d.get('deadline'), 100) || '-', inline: true },
+          { name: 'Deskripsi project', value: clip(d.get('desc'), 1000) || '-' }
+        ],
+        footer: { text: 'BLOXAVEZ DEV' },
+        timestamp: new Date().toISOString()
+      }]
+    };
+  }
   /* form order -> Discord */
   $('#discordLink').href = CONFIG.discordInvite;
   $('#form').addEventListener('submit', function (e) {
@@ -205,6 +228,7 @@ if (w.drive) driveFiles(w.drive).then(function (f) {
       return;
     }
     var svc = d.getAll('svc').join(', ') || 'Belum dipilih';
+        var id = 'BLX-' + Date.now().toString(36).toUpperCase().slice(-5);
     var msg = [
       '**ORDER BARU: BLOXAVEZ DEV**',
       'Nama: ' + d.get('nama'),
@@ -220,10 +244,10 @@ if (w.drive) driveFiles(w.drive).then(function (f) {
       fetch(CONFIG.webhook, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: msg.slice(0, 1900) })
+                body: JSON.stringify(orderPayload(d, svc, id))
       }).then(function (r) {
         if (!r.ok) throw new Error('bad');
-        st.textContent = 'Terkirim. Aku akan balas lewat Discord.';
+                st.textContent = 'Terkirim dengan nomor order ' + id + '. Aku akan balas lewat Discord.';
         f.reset();
       }).catch(function () {
         st.classList.add('err');
