@@ -4,39 +4,45 @@
      cat   : kategori
      year  : tahun
      desc  : deskripsi
-     media : daftar foto/video
-             { t:'img',   src:'assets/nama-foto.jpg' }
-             { t:'video', src:'assets/nama-video.mp4' }
-             src dikosongkan ('') = tampil kotak placeholder orange
-   Media pertama dipakai juga untuk cuplikan saat hover.
+     drive : ID folder Google Drive berisi video/foto showcase (opsional)
+             ID = teks setelah /folders/ pada link folder, sebelum tanda ?
+     media : foto/video manual (opsional), contoh
+             { t:'img',   src:'assets/foto.jpg' }
+             { t:'video', src:'assets/video.mp4' }
+   Folder Drive harus dibagikan sebagai "Siapa saja yang memiliki link: Viewer".
    Untuk menambah project, salin satu blok { ... }, lalu beri koma di antaranya. */
 var WORKS = [
-  {
-    title: 'Fishing system',
-    cat: 'Sistem game',
-    year: 2026,
-    desc: 'Sistem memancing lengkap: level dan XP, luck, hotspot, bobber, umpan, dan pasar harga ikan yang bergerak.',
-    media: [ { t:'img', src:'' }, { t:'video', src:'' } ]
-  },
-  {
-    title: 'Mining game',
-    cat: 'Game penuh',
-    year: 2026,
-    desc: 'Game mining yang dibuat dari nol, dengan sistem ore, pickaxe, index koleksi, dan toko.',
-    media: [ { t:'img', src:'' } ]
-  },
-  {
-    title: 'Breaking news',
-    cat: 'Cinematic',
-    year: 2026,
-    desc: 'Sinematik berita yang muncul saat ada donasi besar, lengkap dengan kamera dan animasi UI.',
-    media: [ { t:'video', src:'' } ]
-  },
-  {
-    title: 'Donation and leaderboard',
-    cat: 'UI dan sistem',
-    year: 2026,
-    desc: 'Sistem donasi Robux dan Saweria dengan podium top 3, notifikasi, dan leaderboard di dunia game.',
-    media: [ { t:'img', src:'' } ]
-  }
+  { title: 'Fishing System V1', cat: 'Sistem game', year: 2026,
+    desc: 'Sistem memancing lengkap: casting dengan power bar, minigame, auto fishing, rod shop, buff luck lintas server, panel admin, dan penyimpanan data permanen.',
+    drive: '1zQt4kA7YOXftR7-COKJ5k7SVAPEZ5xdR' },
+  { title: 'Advanced Mining System', cat: 'Sistem game', year: 2026,
+    desc: 'Sistem mining dengan minigame tap-timing, luck dan buff, mutasi ore langka, panel admin, inventory, dan efek visual.',
+    drive: '1_YxHdHNLHf8fum_L7J64tRhxZNVi-pyY' },
+  { title: 'Avxsed Pet System', cat: 'Sistem game', year: 2026,
+    desc: 'Gacha pet berbasis capsule dengan reveal sinematik, rarity berbobot 7 tingkat, koleksi pet, dan pet yang mengikuti pemain.',
+    drive: '1oDTzApDbWXWQFZO8UIr52H55cOoF_NlB' },
+  { title: 'MOSC Kit V1', cat: 'Framework club', year: 2026,
+    desc: 'Paket framework club dan hangout: music, dance, donasi, Saweria, transfer Robux, leaderboard, kamera sinematik, VIP, dan server list dalam satu paket.',
+    drive: '13thOR4xAaiUxeSSJ5fefRW1_-L8CdZlv' },
+  { title: 'Avez Glight V1.2', cat: 'Lighting', year: 2026,
+    desc: 'Sistem lighting dan show control untuk club dan konser: gerakan pan tilt, efek warna, mode audio-reactive, preset, dan panel kontrol modern.',
+    drive: '1JB-YOUP8WTncpK04E8TBLc1xOTBtJdcL' },
+  { title: 'Ultimate Camera Cinematic', cat: 'Cinematic', year: 2026,
+    desc: 'Kontrol kamera sinematik dengan preset, efek handheld, dan pengaturan real-time. Cocok untuk event, konser, dan photo spot.',
+    drive: '1_vvkzCW-lvtFsAPzORY_QgCQ9hx5swNt' },
+  { title: 'Global Announcement System', cat: 'Sistem staff', year: 2026,
+    desc: 'Pengumuman per server atau lintas server dengan 3 gaya tampilan, izin berdasarkan role, filter teks, dan animasi halus.',
+    drive: '1Uaj10F3Zx5xUtpe9enMh1u3nQs62Caxo' },
+  { title: 'Bartender System', cat: 'Roleplay', year: 2026,
+    desc: 'Menu minuman interaktif dengan kepemilikan permanen, minuman edisi terbatas, rarity, dan efek mabuk berupa blur, color correction, dan depth of field.',
+    drive: '1EpPrquwDoy17f-0e416UoaGD7NXUp31L' },
+  { title: 'Balap Karung', cat: 'Minigame', year: 2026,
+    desc: 'Minigame balap karung lengkap: countdown, deteksi finish, skin karung, toko, reward koin, leaderboard, dan map yang bisa diedit.',
+    drive: '16ac3kUOkfiidxMWVrbVN5UjklIXjMPJk' },
+  { title: 'Daily Notes Board', cat: 'Sistem sosial', year: 2026,
+    desc: 'Dinding sticky notes interaktif: pemain menulis catatan lewat ProximityPrompt, bisa dipreview, dan diberi reaksi emoji. Ada filter teks dan batas harian.',
+    drive: '1_4-X8WBRBSog4ZlIO3y5hFlyeEhgdZkb' },
+  { title: 'Trending Dance Pack', cat: 'Animasi', year: 2026,
+    desc: 'Tiga animasi dance yang sedang tren: Brazil Dance, Kicau Mania, dan Thousand Years. Ringan dan mudah diganti ID animasinya.',
+    drive: '1kBAD0PfqVd1X0RDa8zcw2zlMjgpmjyZA' }
 ];
