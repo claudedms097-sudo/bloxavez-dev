@@ -239,7 +239,25 @@ if (w.drive) driveFiles(w.drive).then(function (f) {
       'Deskripsi:',
       d.get('desc')
     ].join('\n');
-
+    if (CONFIG.orderApi) {
+      fetch(CONFIG.orderApi, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nama: d.get('nama'), discord: d.get('discord'), svc: svc,
+          budget: d.get('budget'), deadline: d.get('deadline'), desc: d.get('desc')
+        })
+      }).then(function (r) {
+        return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error('bad'); return j; });
+      }).then(function (j) {
+        st.textContent = 'Terkirim dengan nomor order ' + j.id + '. Aku akan balas lewat Discord.';
+        f.reset();
+      }).catch(function () {
+        st.classList.add('err');
+        st.textContent = 'Gagal mengirim. Coba lagi, atau chat langsung lewat Discord.';
+      });
+      return;
+    }
     if (CONFIG.webhook) {
       fetch(CONFIG.webhook, {
         method: 'POST',
