@@ -18,8 +18,8 @@
   --glass-hi:rgba(255,255,255,.14);
   --glass-edge:rgba(255,255,255,.22);
   --glass-edge-dim:rgba(255,255,255,.06);
-  --blur:blur(26px) saturate(185%);
-  --blur-strong:blur(40px) saturate(200%);
+  --blur:blur(18px) saturate(170%);
+  --blur-strong:blur(22px) saturate(160%);
 
   --r-xl:34px; --r-lg:26px; --r-md:18px;
   --disp:'Rubik',system-ui,-apple-system,sans-serif;
@@ -43,7 +43,7 @@ img{max-width:100%}
 /* ---------- latar: cahaya berwarna agar kaca punya sesuatu untuk dibiaskan ---------- */
 .ambient{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:
   radial-gradient(120% 80% at 50% -10%,#1a0d05 0%,transparent 60%),var(--bg)}
-.ambient i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;will-change:transform;animation:float 22s ease-in-out infinite alternate}
+.ambient i{position:absolute;border-radius:50%;opacity:.7;will-change:transform;animation:float 26s ease-in-out infinite alternate}
 .ambient i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-10vmax;background:radial-gradient(circle,#ff6a13 0%,transparent 65%)}
 .ambient i:nth-child(2){width:38vmax;height:38vmax;right:-10vmax;top:22vh;background:radial-gradient(circle,#8a2be2 0%,transparent 65%);opacity:.5;animation-duration:28s;animation-delay:-8s}
 .ambient i:nth-child(3){width:42vmax;height:42vmax;left:20vw;bottom:-22vmax;background:radial-gradient(circle,#ff3d6e 0%,transparent 65%);opacity:.42;animation-duration:32s;animation-delay:-14s}
@@ -52,14 +52,13 @@ img{max-width:100%}
   50%{transform:translate3d(6vmax,4vmax,0) scale(1.1)}
   100%{transform:translate3d(-4vmax,8vmax,0) scale(.95)}
 }
-.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+.grain{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* ---------- material kaca (dipakai ulang) ---------- */
 .glass{
   position:relative;
   background:linear-gradient(135deg,var(--glass-hi),var(--glass) 40%,rgba(255,255,255,.04));
-  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
   border:1px solid var(--glass-edge-dim);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.35),
@@ -85,6 +84,8 @@ img{max-width:100%}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .glass{background:rgba(28,24,22,.92)}
 }
+
+.bar,.badge,.plain{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 
 /* ---------- header / navigasi ---------- */
 header{position:fixed;top:calc(12px + var(--safe-t));left:0;right:0;z-index:30;display:flex;justify-content:center;padding:0 var(--pad);pointer-events:none}
@@ -117,7 +118,7 @@ main{position:relative;z-index:1}
 .badge img{width:26px;height:26px;border-radius:50%;object-fit:contain;background:rgba(255,255,255,.12);padding:3px}
 .hero h1{font:800 clamp(2.8rem,13vw,10.5rem)/.9;letter-spacing:-.05em;display:flex;flex-wrap:wrap;
   background:linear-gradient(180deg,#fff 20%,rgba(255,255,255,.62));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.hero h1 span{display:inline-block;opacity:0;transform:translateY(40px) scale(.92);filter:blur(10px)}
+.hero h1 span{display:inline-block;opacity:0;transform:translateY(40px) scale(.92)}
 .hero h2{font:300 clamp(1.4rem,4vw,2.7rem)/1.1;letter-spacing:-.025em;margin:.5em 0 0 .08em;color:var(--orange-2);opacity:0}
 .hero h2 b{font-weight:800;color:var(--orange)}
 .hero p.sub{max-width:40ch;margin:22px 0 0 .1em;color:var(--ink-2);opacity:0}
@@ -167,9 +168,9 @@ h3{font:800 clamp(2rem,5.4vw,4rem)/1.02;letter-spacing:-.04em;margin-bottom:.45e
 .thumb .ph img{width:34%;max-width:96px;opacity:.85;filter:drop-shadow(0 6px 18px rgba(0,0,0,.4))}
 .thumb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -50px 60px -30px rgba(0,0,0,.5);pointer-events:none}
 .tag{position:absolute;left:10px;top:10px;z-index:2;padding:5px 12px;border-radius:99px;font:500 .78rem var(--disp);color:var(--ink);
-  background:rgba(10,10,12,.4);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.18)}
+  background:rgba(10,10,12,.6);border:1px solid rgba(255,255,255,.18)}
 .play{position:absolute;right:10px;bottom:10px;z-index:2;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.28);
   transition:transform .5s var(--spring)}
 .play svg{width:14px;height:14px;fill:#fff;margin-left:2px}
 .card:hover .play{transform:scale(1.12)}
@@ -201,7 +202,7 @@ footer img{width:22px;height:22px;object-fit:contain;opacity:.9}
 .modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;visibility:hidden;pointer-events:none;
   background:rgba(4,4,6,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);
   transition:background .5s,backdrop-filter .5s,-webkit-backdrop-filter .5s,visibility 0s .6s}
-.modal.on{visibility:visible;pointer-events:auto;background:rgba(4,4,6,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .5s,backdrop-filter .5s,-webkit-backdrop-filter .5s}
+.modal.on{visibility:visible;pointer-events:auto;background:rgba(4,4,6,.74);transition:background .5s,backdrop-filter .5s,-webkit-backdrop-filter .5s}
 .sheet{position:relative;width:100%;max-width:980px;max-height:94vh;max-height:94dvh;display:flex;flex-direction:column;border-radius:var(--r-xl) var(--r-xl) 0 0;
   background:linear-gradient(160deg,rgba(40,34,30,.78),rgba(18,16,15,.82));
   -webkit-backdrop-filter:var(--blur-strong);backdrop-filter:var(--blur-strong);
@@ -260,8 +261,7 @@ textarea{resize:vertical;min-height:120px}
 .status.err{background:rgba(255,77,77,.12);border-color:rgba(255,77,77,.5);color:#ffc1c1}
 
 /* ---------- tirai transisi ---------- */
-.curtain{position:fixed;inset:0;z-index:100;display:grid;place-items:center;gap:18px;align-content:center;background:rgba(7,7,10,.82);
-  -webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);
+.curtain{position:fixed;inset:0;z-index:100;display:grid;place-items:center;gap:18px;align-content:center;background:rgba(7,7,10,.96);
   font:800 clamp(1.6rem,6vw,3.4rem) var(--disp);letter-spacing:-.02em;opacity:1;transition:opacity .7s var(--ease),visibility 0s 0s}
 .curtain img{width:clamp(64px,14vw,110px);height:clamp(64px,14vw,110px);object-fit:contain;animation:pulse 1.6s ease-in-out infinite;filter:drop-shadow(0 10px 30px rgba(255,106,19,.5))}
 .curtain.out{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .7s var(--ease),visibility 0s .7s}
@@ -291,6 +291,8 @@ textarea{resize:vertical;min-height:120px}
   .card{padding:8px;border-radius:28px}
   .thumb{border-radius:22px}
   .folder{height:380px}
+  .ambient i{animation:none}
+  .ambient i:nth-child(3){display:none}
 }
 @media (max-width:360px){nav button{padding:7px 8px}}
 
