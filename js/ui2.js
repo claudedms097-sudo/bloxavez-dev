@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var QRIS = 'https://i.postimg.cc/QxH0KVJ9/QRIS-GUE.jpg';
+  var QRIS = 'QRIS GUE.jpg';
   var header = document.querySelector('header');
   var nav = header && header.querySelector('nav');
 
