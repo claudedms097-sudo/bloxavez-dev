@@ -30,7 +30,7 @@
       if (v.charAt(0) !== '@') return 'Username harus diawali @, contoh @avxsed.';
       var u = v.slice(1);
       if (u.length < 2 || u.length > 32) return 'Username 2 sampai 32 karakter setelah @.';
-      if (!/^[a-z0-9_.]+$/.test(u)) return 'Hanya huruf kecil, angka, titik, dan underscore.';
+      if (!/^[A-Za-z0-9_.]+$/.test(u)) return 'Hanya huruf, angka, titik, dan underscore.'; // huruf besar boleh
       if (u.indexOf('..') > -1) return 'Titik tidak boleh berurutan.';
       return '';
     },
@@ -63,9 +63,9 @@
   }
   function count() { $('#cnt').textContent = el('desc').value.length + '/1500'; }
 
-  /* username Discord: otomatis diawali @, huruf kecil, tanpa spasi */
-  function fixDiscord(i) {
-    var v = i.value.replace(/\s+/g, '').toLowerCase();
+  /* username Discord: otomatis diawali @, tanpa spasi */
+   function fixDiscord(i) {
+    var v = i.value.replace(/\s+/g, ''); // huruf besar tidak diubah
     if (v && v.charAt(0) !== '@') v = '@' + v;
     v = v.replace(/^@+/, '@');
     if (v !== i.value) i.value = v;
