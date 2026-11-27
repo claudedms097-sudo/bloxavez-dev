@@ -293,21 +293,36 @@
 
   /* detail project */
   function openWork(i) {
-    var w = WORKS[i];
+  var w = WORKS[i];
 
-    mIn.replaceChildren();
+  mIn.replaceChildren();
 
-    var h = document.createElement('h3');
-    h.textContent = w.title;
+  var h = document.createElement('h3');
+  h.textContent = w.title;
 
-    var meta = document.createElement('div');
-    meta.className = 'meta';
-    meta.textContent = w.cat + ', ' + w.year;
+  var meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.textContent = w.cat + ', ' + w.year;
 
-    var p = document.createElement('p');
-    p.textContent = w.desc;
+  var p = document.createElement('p');
+  p.textContent = w.desc;
 
-    mIn.append(h, meta, p);
+  mIn.append(h, meta, p);
+
+  // Buka modal terlebih dahulu agar animasi tidak tertahan rendering media
+  modal.classList.add('on');
+  modal.setAttribute('aria-hidden', 'false');
+  mIn.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+
+  modal.dataset.workIndex = String(i);
+
+  $('#close').focus({ preventScroll: true });
+
+  // Render media setelah popup mulai terbuka
+  window.setTimeout(function () {
+    if (!modal.classList.contains('on') ||
+        modal.dataset.workIndex !== String(i)) return;
 
     (w.media || []).forEach(function (m, k) {
       var box = document.createElement('div');
@@ -316,25 +331,11 @@
       mIn.appendChild(box);
     });
 
-    modal.classList.add('on');
-    modal.setAttribute('aria-hidden', 'false');
-    mIn.scrollTop = 0;
-    document.body.style.overflow = 'hidden';
-
-    $('#close').focus({ preventScroll: true });
-
-    // Tunda loading Drive supaya popup langsung terbuka.
     if (w.drive) {
-      window.setTimeout(function () {
-        if (modal.classList.contains('on') &&
-            modal.dataset.workIndex === String(i)) {
-          addDrive(w.drive);
-        }
-      }, 140);
+      addDrive(w.drive);
     }
-
-    modal.dataset.workIndex = String(i);
-  }
+  }, 100);
+}
 
   function closeWork() {
     if (!modal.classList.contains('on')) return;
