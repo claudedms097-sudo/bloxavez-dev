@@ -1,8 +1,8 @@
 :root{
   --white:#f6f5f2; --black:#0d0d0d; --orange:#ff6a13; --orange-deep:#c24a00;
   --grey:#6c6c68; --line:#d8d6d0; --line-dark:rgba(255,255,255,.2);
-  --disp:'Bricolage Grotesque','Arial Black',system-ui,sans-serif;
-  --body:'Newsreader',Georgia,serif;
+ --disp:'Rubik',system-ui,sans-serif;
+--body:'Rubik',system-ui,sans-serif;
   --ease:cubic-bezier(.7,0,.2,1);
   --pad:clamp(20px,4vw,56px);
 }
