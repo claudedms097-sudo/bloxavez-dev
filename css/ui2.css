@@ -1,17 +1,8 @@
 /* ---------- HP: tab di atas saat di puncak halaman, pindah ke bawah saat di-scroll ---------- */
 @media (max-width:700px){
-header{
-  top:calc(12px + var(--safe-t));bottom:auto;
-  transform:translate3d(0,0,0);
-  transition:transform .75s cubic-bezier(.32,1.15,.4,1);
-  will-change:transform;
-}
-header.low{
-  /* turun sejauh: tinggi layar - tinggi header - jarak atas & bawah */
-  transform:translate3d(0,calc(100dvh - 100% - 24px - var(--safe-t) - var(--safe-b)),0);
-}
-/* bar sedikit "memipih" saat bergerak, memberi kesan cairan ala iOS */
-header.swap .bar{animation:squish .75s var(--ease)}
+header{top:calc(12px + var(--safe-t));bottom:auto}
+header.low{top:auto;bottom:calc(12px + var(--safe-b))}
+header.swap .bar{animation:squish .7s var(--ease)}
   .hero{justify-content:center;padding-top:calc(var(--nav-h) + 60px);padding-bottom:90px}
   .order{padding-top:calc(var(--nav-h) + 50px)}
   nav button:not(.cta){padding:7px 9px}
