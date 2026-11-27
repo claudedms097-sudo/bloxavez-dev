@@ -11,7 +11,7 @@
     if (header.classList.contains('low') === low) return;
     header.classList.toggle('low', low);
     header.classList.add('swap');
-    setTimeout(function () { header.classList.remove('swap'); }, 500);
+    setTimeout(function () { header.classList.remove('swap'); }, 800);
   }
   if (header) {
     addEventListener('scroll', dock, { passive: true });
