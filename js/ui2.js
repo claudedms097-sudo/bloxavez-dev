@@ -52,9 +52,12 @@
     '</div>';
   document.body.appendChild(m);
 
+  var qrisImg = m.querySelector('img');
+  qrisImg.src = QRIS; // load QR image ahead of first opening
+  qrisImg.loading = "eager";
+  qrisImg.decoding = "async";
+
   function open() {
-    var im = m.querySelector('img');
-    if (!im.src) im.src = QRIS;
     m.classList.add('on'); m.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
