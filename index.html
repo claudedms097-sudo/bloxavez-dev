@@ -2,75 +2,102 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BLOXAVEZ DEV | Roblox Developer</title>
 <meta name="description" content="Portofolio Roblox developer: sistem game, UI, dan cinematic. Terima order lewat Discord.">
-<meta name="theme-color" content="#0d0d0d">
+<meta name="theme-color" content="#07070a">
 <meta property="og:title" content="BLOXAVEZ DEV">
 <meta property="og:description" content="Roblox developer: sistem game, UI, dan cinematic.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="favicon.svg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="curtain" id="curtain"><span id="count">0</span></div>
-<div class="studs" aria-hidden="true"></div>
+<div class="curtain" id="curtain"><img src="favicon.svg" alt=""><span id="count">0</span></div>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
 
 <header>
-  <button class="logo" data-go="home" aria-label="Ke beranda">BLOXAVEZ<i>.</i>DEV</button>
-  <nav aria-label="Navigasi utama">
-    <button data-scroll="works">Project</button>
-    <button data-scroll="services">Layanan</button>
-    <button class="cta" data-go="order">Order</button>
-  </nav>
+  <div class="bar glass">
+    <button class="logo" data-go="home" aria-label="Ke beranda">
+      <span class="logo-mark"><img src="favicon.svg" alt=""></span>
+      <span class="logo-text">BLOXAVEZ<i>.</i>DEV</span>
+    </button>
+    <nav aria-label="Navigasi utama">
+      <button data-scroll="works">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+        <span>Project</span>
+      </button>
+      <button data-scroll="services">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
+        <span>Layanan</span>
+      </button>
+      <button class="cta" data-go="order">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/></svg>
+        <span>Order</span>
+      </button>
+    </nav>
+  </div>
 </header>
 
 <main>
   <!-- HOME -->
   <div class="view on" id="home">
     <div class="hero">
+      <div class="badge glass"><img src="favicon.svg" alt=""><span>Terima order lewat Discord</span></div>
       <h1 id="title" aria-label="BLOXAVEZ"></h1>
-      <h2>Roblox developer.</h2>
-      <p>Sistem game, UI, dan cinematic yang dibangun rapi, dikerjakan satu orang dari awal sampai selesai.</p>
+      <h2>Roblox <b>developer.</b></h2>
+      <p class="sub">Sistem game, UI, dan cinematic yang dibangun rapi, dikerjakan satu orang dari awal sampai selesai.</p>
+      <div class="actions">
+        <button class="btn" data-go="order">Mulai order</button>
+        <button class="btn ghost" data-scroll="works">Lihat project</button>
+      </div>
     </div>
 
-    <section class="works" id="works">
+    <section id="works">
+      <div class="eyebrow">Portofolio</div>
       <h3>Project</h3>
-      <p class="lead">Arahkan kursor untuk melihat cuplikan. Klik atau ketuk untuk melihat foto, video, dan penjelasannya.</p>
+      <p class="lead">Ketuk atau klik sebuah kartu untuk melihat foto, video, dan penjelasannya.</p>
       <div class="list" id="list"></div>
     </section>
 
     <section id="services">
+      <div class="eyebrow">Layanan</div>
       <h3>Yang bisa aku kerjakan</h3>
       <div class="svc">
-        <div><h4>Sistem game</h4><p>Fishing, mining, shop, quest, ekonomi, dan data store. Dibuat modular supaya mudah dikembangkan.</p></div>
-        <div><h4>UI dan UX</h4><p>Tampilan rapi di laptop maupun HP, lengkap dengan animasi yang halus.</p></div>
-        <div><h4>Cinematic</h4><p>Cutscene, kamera, dan urutan adegan untuk momen spesial di mapmu.</p></div>
-        <div><h4>Perbaikan dan optimasi</h4><p>Script lambat, bug, atau sistem lama yang perlu dirapikan.</p></div>
+        <div class="glass"><span class="n">1</span><h4>Sistem game</h4><p>Fishing, mining, shop, quest, ekonomi, dan data store. Dibuat modular supaya mudah dikembangkan.</p></div>
+        <div class="glass"><span class="n">2</span><h4>UI dan UX</h4><p>Tampilan rapi di laptop maupun HP, lengkap dengan animasi yang halus.</p></div>
+        <div class="glass"><span class="n">3</span><h4>Cinematic</h4><p>Cutscene, kamera, dan urutan adegan untuk momen spesial di mapmu.</p></div>
+        <div class="glass"><span class="n">4</span><h4>Perbaikan dan optimasi</h4><p>Script lambat, bug, atau sistem lama yang perlu dirapikan.</p></div>
       </div>
     </section>
 
     <section class="big">
-      <h3>Punya ide untuk game-mu?</h3>
-      <button class="btn" data-go="order">Mulai order</button>
+      <div class="panel glass">
+        <h3>Punya ide untuk game-mu?</h3>
+        <button class="btn" data-go="order">Mulai order</button>
+      </div>
     </section>
-    <footer><span>BLOXAVEZ DEV</span><span>Terima order lewat Discord</span></footer>
+    <footer><span><img src="favicon.svg" alt="">BLOXAVEZ DEV</span><span>Terima order lewat Discord</span></footer>
   </div>
 
   <!-- ORDER -->
   <div class="view" id="order">
     <div class="order">
       <div>
+        <div class="eyebrow">Order</div>
         <h3>Ceritakan project-mu.</h3>
         <p class="lead">Isi singkat saja. Setelah dikirim, pesanmu masuk ke Discord dan aku balas di sana untuk bahas detail dan harga.</p>
-        <a class="plain" id="discordLink" href="#" target="_blank" rel="noopener">Atau chat langsung di Discord</a>
+        <a class="plain glass" id="discordLink" href="#" target="_blank" rel="noopener">Atau chat langsung di Discord</a>
       </div>
-      <form id="form" novalidate>
+      <form id="form" class="glass" novalidate>
         <label>Nama<input name="nama" required autocomplete="name"></label>
-        <label>Username Discord<input name="discord" required placeholder="contoh: avxsed"></label>
+        <label>Username Discord<input name="discord" required placeholder="contoh: avxsed" autocapitalize="off" autocorrect="off"></label>
         <div class="lab">Jenis layanan
           <div class="chips">
             <label><input type="checkbox" name="svc" value="Sistem game"><span>Sistem game</span></label>
@@ -97,10 +124,12 @@
   </div>
 </main>
 
-<div class="peek" id="peek"></div>
-<div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true">
-  <button class="close" id="close">Tutup</button>
-  <div class="in" id="modalIn"></div>
+<div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Detail project">
+  <div class="sheet" id="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <button class="close" id="close" aria-label="Tutup"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+    <div class="in" id="modalIn"></div>
+  </div>
 </div>
 
 <noscript><p style="position:relative;z-index:5;padding:120px 24px">Aktifkan JavaScript untuk melihat portofolio ini.</p></noscript>
