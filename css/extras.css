@@ -1,0 +1,45 @@
+/* extras.css: muat SETELAH style.css */
+
+/* ---------- logo persegi -> selalu di dalam lingkaran ---------- */
+.logo-mark img,.badge img,footer img,.curtain img,.thumb .ph img,.heroorb img{border-radius:50%;object-fit:cover;aspect-ratio:1}
+.logo-mark img{width:100%;height:100%}
+.badge img{padding:0;background:none;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.curtain img{box-shadow:0 0 0 3px rgba(255,255,255,.14),0 14px 50px rgba(255,106,19,.55)}
+.thumb .ph img{opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.45)}
+
+/* ---------- hero: orb logo besar (desktop) + statistik ---------- */
+.hero{position:relative}
+.hero>*:not(.heroorb){position:relative;z-index:1}
+.heroorb{display:none;position:absolute;z-index:0;right:var(--pad);top:50%;width:clamp(220px,30vw,420px);aspect-ratio:1;transform:translateY(-50%);opacity:0}
+.heroorb::before{content:"";position:absolute;inset:-8px;border-radius:50%;filter:blur(18px);opacity:.75;
+  background:conic-gradient(#ff7a1f,#8a2be2,#ff3d6e,#ff7a1f);animation:spin 9s linear infinite}
+.heroorb img{position:relative;display:block;width:100%;height:100%;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 30px 80px rgba(0,0,0,.55);animation:bob 6s ease-in-out infinite alternate}
+.go .heroorb{animation:fade 1.2s .5s forwards}
+@media (min-width:900px){.heroorb{display:block}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{to{transform:translateY(-14px)}}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:38px;opacity:0}
+.go .stats{animation:fade .9s 1.4s forwards}
+.stats div{padding:12px 20px;border-radius:99px;font:500 .92rem var(--disp);color:var(--ink-2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.stats b{color:var(--orange-2);font-weight:800;margin-right:6px}
+
+/* ---------- filter kategori ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:-16px 0 26px}
+.fchip{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:99px;padding:9px 18px;font:500 .9rem var(--disp);color:var(--ink);
+  transition:background .3s,color .3s,transform .45s var(--spring)}
+.fchip:active{transform:scale(.94)}
+.fchip[aria-pressed=true]{background:linear-gradient(180deg,var(--orange-2),var(--orange));color:#1a0a00;border-color:transparent}
+.card[hidden]{display:none}
+
+/* ---------- preview video saat hover ---------- */
+.thumb video.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .45s;z-index:0}
+.card.live video.vid{opacity:1}
+.card.live .play{background:var(--orange);border-color:transparent}
+.card.live .tag::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#ff4d4d;animation:pulse 1s ease-in-out infinite}
+
+/* tilt 3D halus mengikuti kursor */
+@media (hover:hover){
+  .card.in.done:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px) scale(1.012);
+    transition:transform .15s ease-out,box-shadow .4s}
+}
