@@ -3,7 +3,7 @@
 
   var $ = function (s) { return document.querySelector(s); };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var LOGO = 'favicon.svg';
+  var LOGO = CONFIG.logo || 'favicon.svg';
 
   /* huruf judul muncul dengan efek blur halus */
   var title = $('#title');
