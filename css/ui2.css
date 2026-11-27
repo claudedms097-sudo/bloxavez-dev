@@ -1,15 +1,28 @@
 /* ---------- HP: tab di atas saat di puncak halaman, pindah ke bawah saat di-scroll ---------- */
 @media (max-width:700px){
-  header{top:calc(12px + var(--safe-t));bottom:auto}
-  header.low{top:auto;bottom:calc(12px + var(--safe-b))}
-  header.swap .bar{animation:dockIn .45s var(--spring)}
+header{
+  top:calc(12px + var(--safe-t));bottom:auto;
+  transform:translate3d(0,0,0);
+  transition:transform .75s cubic-bezier(.32,1.15,.4,1);
+  will-change:transform;
+}
+header.low{
+  /* turun sejauh: tinggi layar - tinggi header - jarak atas & bawah */
+  transform:translate3d(0,calc(100dvh - 100% - 24px - var(--safe-t) - var(--safe-b)),0);
+}
+/* bar sedikit "memipih" saat bergerak, memberi kesan cairan ala iOS */
+header.swap .bar{animation:squish .75s var(--ease)}
   .hero{justify-content:center;padding-top:calc(var(--nav-h) + 60px);padding-bottom:90px}
   .order{padding-top:calc(var(--nav-h) + 50px)}
   nav button:not(.cta){padding:7px 9px}
   nav button.cta{padding:11px 16px}
 }
-@keyframes dockIn{from{opacity:.4;transform:translateY(var(--from,-16px)) scale(.97)}to{opacity:1;transform:none}}
-header.low.swap .bar{--from:16px}
+@keyframes squish{
+  0%{transform:scale(1)}
+  35%{transform:scale(.94,1.05)}
+  70%{transform:scale(1.02,.98)}
+  100%{transform:scale(1)}
+}
 
 /* ---------- preview di detail project: media di tengah, tidak terpotong ---------- */
 .m{display:flex;align-items:center;justify-content:center;background:#000}
