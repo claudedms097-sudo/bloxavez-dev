@@ -11,7 +11,7 @@ var WORKS = [
 
   { title: 'Avxsed Pet System', cat: 'Sistem game', year: 2026,
     desc: 'Gacha pet berbasis capsule dengan reveal sinematik, rarity berbobot 7 tingkat, koleksi pet, dan pet yang mengikuti pemain.',
-    thumb: 'https://i.postimg.cc/pXGH95by/Chat-GPT-Image-Sep-26-2026-10-36-48-AM.png', preview: '',
+    thumb: 'PetSystemThumbnile.png', preview: '',
     drive: '1oDTzApDbWXWQFZO8UIr52H55cOoF_NlB' },
 
   { title: 'MOSC Kit V1', cat: 'Framework club', year: 2026,
@@ -21,12 +21,12 @@ var WORKS = [
 
   { title: 'Avez Glight V1.2', cat: 'Lighting', year: 2026,
     desc: 'Sistem lighting dan show control untuk club dan konser: gerakan pan tilt, efek warna, mode audio-reactive, preset, dan panel kontrol modern.',
-    thumb: 'https://i.postimg.cc/vm1H8L4n/Chat-GPT-Image-Sep-8-2026-11-19-35-PM.png', preview: '',
+    thumb: 'AvezGlightThumb.png', preview: '',
     drive: '1JB-YOUP8WTncpK04E8TBLc1xOTBtJdcL' },
 
   { title: 'Ultimate Camera Cinematic', cat: 'Cinematic', year: 2026,
     desc: 'Kontrol kamera sinematik dengan preset, efek handheld, dan pengaturan real-time. Cocok untuk event, konser, dan photo spot.',
-    thumb: 'https://i.postimg.cc/Yq3SdScv/Chat-GPT-Image-Aug-15-2026-04-03-04-AM.png', preview: '',
+    thumb: 'CinematicDirectorThumb.png', preview: '',
     drive: '1_vvkzCW-lvtFsAPzORY_QgCQ9hx5swNt' },
 
   { title: 'Global Announcement System', cat: 'Sistem staff', year: 2026,
@@ -36,7 +36,7 @@ var WORKS = [
 
   { title: 'Bartender System', cat: 'Roleplay', year: 2026,
     desc: 'Menu minuman interaktif dengan kepemilikan permanen, minuman edisi terbatas, rarity, dan efek mabuk berupa blur, color correction, dan depth of field.',
-    thumb: 'SimplebarThumb.png', preview: '',
+    thumb: 'SimpleBarThumb.png', preview: '',
     drive: '1EpPrquwDoy17f-0e416UoaGD7NXUp31L' },
 
   { title: 'Balap Karung', cat: 'Minigame', year: 2026,
