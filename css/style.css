@@ -127,3 +127,7 @@ textarea{resize:vertical;min-height:110px}
   .hero h1 span{transform:none}
   .hero h2,.hero p{opacity:1}
 }
+
+.m>iframe{border:0}
+.folder{display:block;width:100%;height:520px;border:0;border-radius:6px;background:#fff}
+.note{color:#a7a7a2}
