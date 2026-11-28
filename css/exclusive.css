@@ -250,3 +250,10 @@
   .rm-glow,.rm-p,.ex-badge::after{animation:none}
   .rm-p{display:none}
 }
+
+.rm-gate{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:radial-gradient(60% 50% at 50% 50%,#2a0a18,#07070a 100%);cursor:pointer;transition:opacity .6s}
+.rm-gate.off{opacity:0;pointer-events:none}
+.rm-gate button{padding:15px 38px;border-radius:99px;font:600 1rem var(--disp);color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#ff6f98,#d6246a);border:0;box-shadow:0 0 32px rgba(255,79,132,.6)}
+.rm-gate small{color:rgba(255,240,245,.7);font:500 .8rem var(--disp)}
