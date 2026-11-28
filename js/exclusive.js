@@ -798,14 +798,17 @@ var EXCLUSIVE = [
   gate.innerHTML =
     '<div class="wc-spark" aria-hidden="true">' + hati + '</div>' +
     '<form class="wc-card" novalidate>' +
-      '<img src="favicon.svg" alt="">' +
+      '<div class="wc-side"><span class="wc-logo"><img src="favicon.svg" alt="Logo BLOXAVEZ DEV"></span>' +
+        '<strong>BLOXAVEZ DEV</strong><em>Roblox developer</em></div>' +
+      '<div class="wc-body">' +
       '<span class="wc-time"></span>' +
       '<h2 id="wcTitle">Welcome, <b></b></h2>' +
       '<p>Selamat datang di BLOXAVEZ DEV. Lihat sistem, UI, dan cinematic Roblox pilihan.</p>' +
       '<input maxlength="20" placeholder="Nama kamu (opsional)" aria-label="Nama kamu" autocomplete="nickname">' +
       '<button type="submit" class="wc-main">Explore &rarr;</button>' +
       '<button type="button" class="wc-alt">Langsung order</button>' +
-      '<small>Nyalakan volume untuk pengalaman terbaik &middot; v5</small>' +
+      '<small>Nyalakan volume untuk pengalaman terbaik &middot; v6</small>' +
+      '</div>' +
     '</form>';
 
   var form = gate.querySelector('form'), input = gate.querySelector('input'),
