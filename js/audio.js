@@ -60,10 +60,10 @@
     return new Blob(out, { type: 'audio/mpeg' });
   }
 
-  window.openAudio = function () {
+  window.openAudio = function (host) {
     var P = {}, buf = null, ctx = null, cur = null, name = 'audio';
     FX.forEach(function (f) { P[f[0]] = f[5]; });
-    var d = el('div', 'dlg wide'), b = el('div', 'box'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.appendChild(b); document.body.appendChild(d);
+    var d = el('div', 'dlg wide'), b = el('div', 'box'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.appendChild(b); if (host) host.appendChild(b); else document.body.appendChild(d);
     function close() { stop(); d.classList.remove('on'); setTimeout(function () { d.remove(); if (ctx) ctx.close(); }, 400); }
     d.addEventListener('click', function (e) { if (e.target === d) close(); });
 
@@ -120,7 +120,7 @@
         });
       }).catch(function (e) { st.textContent = 'Gagal: ' + (e && e.message || 'coba file lain'); }).then(function () { exp.disabled = false; });
     };
-    shut.onclick = close;
+    shut.onclick = close; if (host) shut.style.display = 'none';
     requestAnimationFrame(function () { d.classList.add('on'); });
   };
 })();
