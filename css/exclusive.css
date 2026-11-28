@@ -42,9 +42,22 @@
 @keyframes rmBreathe{from{opacity:.75}to{opacity:1}}
 
 /* VIDEO: memudar ke semua sisi, bukan kotak */
+/* VIDEO: bentuk kotak, ke-4 sisi memudar */
 .rm-media{position:absolute;z-index:-2;top:0;right:0;bottom:0;left:24%;overflow:hidden;cursor:pointer;
-  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 18%,rgba(0,0,0,.72) 40%,rgba(0,0,0,.3) 68%,transparent 100%);
-          mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 18%,rgba(0,0,0,.72) 40%,rgba(0,0,0,.3) 68%,transparent 100%);
+  --fx:22%; /* lebar pudar kiri & kanan */
+  --fy:22%; /* tinggi pudar atas & bawah */
+  -webkit-mask-image:
+    linear-gradient(to right,transparent,rgba(0,0,0,.2) calc(var(--fx) * .35),rgba(0,0,0,.7) calc(var(--fx) * .7),#000 var(--fx),
+      #000 calc(100% - var(--fx)),rgba(0,0,0,.7) calc(100% - var(--fx) * .7),rgba(0,0,0,.2) calc(100% - var(--fx) * .35),transparent),
+    linear-gradient(to bottom,transparent,rgba(0,0,0,.2) calc(var(--fy) * .35),rgba(0,0,0,.7) calc(var(--fy) * .7),#000 var(--fy),
+      #000 calc(100% - var(--fy)),rgba(0,0,0,.7) calc(100% - var(--fy) * .7),rgba(0,0,0,.2) calc(100% - var(--fy) * .35),transparent);
+          mask-image:
+    linear-gradient(to right,transparent,rgba(0,0,0,.2) calc(var(--fx) * .35),rgba(0,0,0,.7) calc(var(--fx) * .7),#000 var(--fx),
+      #000 calc(100% - var(--fx)),rgba(0,0,0,.7) calc(100% - var(--fx) * .7),rgba(0,0,0,.2) calc(100% - var(--fx) * .35),transparent),
+    linear-gradient(to bottom,transparent,rgba(0,0,0,.2) calc(var(--fy) * .35),rgba(0,0,0,.7) calc(var(--fy) * .7),#000 var(--fy),
+      #000 calc(100% - var(--fy)),rgba(0,0,0,.7) calc(100% - var(--fy) * .7),rgba(0,0,0,.2) calc(100% - var(--fy) * .35),transparent);
+  -webkit-mask-composite:source-in; /* Safari/Chrome lama: gabungkan 2 mask */
+          mask-composite:intersect; /* standar */
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%;
   transform:translateZ(0)}
 .rm-fallback{position:absolute;inset:0;
@@ -92,6 +105,7 @@
 @media (max-width:719px){
   .rm{display:block;min-height:0;padding-top:min(66vw,340px)}
   .rm-media{left:0;bottom:auto;height:min(98vw,480px)}
+     .rm-media{--fx:12%;--fy:24%} /* samping tipis, atas-bawah lebih lembut ke teks */
   .rm-body{width:100%;padding-top:0;padding-bottom:26px}
   .rm-glow{background:
     radial-gradient(50% 36% at 50% 26%,rgba(255,64,120,.3),transparent 100%),
