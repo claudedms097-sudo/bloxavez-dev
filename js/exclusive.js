@@ -255,17 +255,167 @@ var EXCLUSIVE = [
   btn.addEventListener('click', function () { openItem(feat); });
   media.addEventListener('click', function () { openItem(feat); });
 
-  function heroPlay() {
-    if (lite || media._bad) return;
-    media._want = true;
-    if (media._v) { safePlay(media._v); return; }
-    prepare(feat).then(function (m) {
+  /* ---------- pemutar hero: suara fade + crossfade saat mengulang ---------- */
+  var VOL = 0.55;        // volume maksimal (0 - 1)
+  var FADE_IN = 1.8;     // detik
+  var FADE_OUT = 0.7;    // detik
+  var XFADE = 1.6;       // detik blend akhir video -> awal video
+
+  var H = { v: null, g: null, i: 0, want: false, fading: false, sound: true,
+            primed: false, ctx: null, master: null, raf: 0, stopT: 0, build: null };
+
+  var sndBtn = el('button', 'rm-snd');
+  sndBtn.type = 'button';
+  top.appendChild(sndBtn);
+
+  function drawBtn() {
+    var on = H.sound && H.primed;
+    sndBtn.textContent = on ? '🔊 Suara aktif' : '🔇 Aktifkan suara';
+    sndBtn.setAttribute('aria-pressed', String(on));
+  }
+  drawBtn();
+  if (lite) sndBtn.hidden = true; // video tidak diputar di mode hemat
+
+  function modalOpen() { var m = $('#modal'); return !!m && m.classList.contains('on'); }
+  function setGain(i, x) { if (H.g) H.g[i].gain.value = x; }
+  function ramp(to, dur) {
+    if (!H.master) return;
+    var p = H.master.gain, t = H.ctx.currentTime;
+    p.cancelScheduledValues(t);
+    p.setValueAtTime(p.value, t);
+    p.linearRampToValueAtTime(to, t + dur);
+  }
+
+  /* dua elemen video: bergantian supaya bisa saling blend */
+  function heroBuild() {
+    if (lite || media._bad) return Promise.resolve(false);
+    if (!H.build) H.build = prepare(feat).then(function (m) {
       setPoster(media, m.poster);
-      if (!m.video || media._v || media._bad || !hero._on) return;
-      safePlay(mountVideo(media, m.video, 'auto'));
+      if (!m.video) { H.build = null; return false; }
+      H.v = [0, 1].map(function () {
+        var v = mountVideo(media, m.video, 'auto');
+        v.loop = false;          // pengulangan diatur manual
+        v.style.opacity = '0';
+        return v;
+      });
+      return true;
+    });
+    return H.build;
+  }
+
+  function tick() {
+    H.raf = requestAnimationFrame(tick);
+    var a = H.v[H.i], j = 1 - H.i, b = H.v[j];
+    if (!a.duration) return;
+    var xf = Math.min(XFADE, a.duration / 4);
+
+    if (!H.fading) {
+      if (a.currentTime > 0) a.style.opacity = '1';
+      if (H.want && (a.ended || a.duration - a.currentTime <= xf)) {
+        H.fading = true;
+        a.style.transition = b.style.transition = 'none';
+        a.style.zIndex = 1; b.style.zIndex = 2;   // video baru di atas
+        b.style.opacity = '0';
+        b.currentTime = 0;
+        safePlay(b);
+      }
+      return;
+    }
+
+    var p = Math.min(b.currentTime / xf, 1);
+    b.style.opacity = p;
+    setGain(H.i, Math.cos(p * Math.PI / 2));      // suara lama turun
+    setGain(j, Math.sin(p * Math.PI / 2));        // suara baru naik
+    if (p >= 1) {
+      a.pause(); a.currentTime = 0; a.style.opacity = '0';
+      setGain(H.i, 0); setGain(j, 1);
+      H.i = j; H.fading = false;
+    }
+  }
+
+  function heroPlay() {
+    H.want = !!hero._on && !document.hidden && !modalOpen();
+    if (!H.want) return;
+    clearTimeout(H.stopT);
+    heroBuild().then(function (ok) {
+      if (!ok || !H.want || media._bad) return;
+      media._want = true;
+      safePlay(H.v[H.i]);
+      if (H.fading) safePlay(H.v[1 - H.i]);
+      if (H.primed && H.sound) { H.ctx.resume(); ramp(VOL, FADE_IN); }
+      if (!H.raf) H.raf = requestAnimationFrame(tick);
     });
   }
-  function heroPause() { media._want = false; if (media._v) media._v.pause(); }
+
+  function heroStop() {
+    media._want = false;
+    cancelAnimationFrame(H.raf); H.raf = 0;
+    if (H.v) H.v.forEach(function (v) { v.pause(); });
+  }
+
+  function heroPause() {
+    H.want = false;
+    clearTimeout(H.stopT);
+    ramp(0, FADE_OUT);
+    /* tunggu fade out selesai baru pause */
+    H.stopT = setTimeout(heroStop, H.primed && H.sound ? FADE_OUT * 1000 : 0);
+  }
+
+  /* membuka izin suara (wajib dipanggil dari klik / tombol keyboard) */
+  function unlock() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !H.v || H.primed || !H.sound || media._bad) return;
+    if (!H.ctx) {
+      H.ctx = new AC();
+      H.master = H.ctx.createGain();
+      H.master.gain.value = 0;
+      H.master.connect(H.ctx.destination);
+      H.g = H.v.map(function (v, i) {
+        var g = H.ctx.createGain();
+        g.gain.value = i === H.i ? 1 : 0;
+        H.ctx.createMediaElementSource(v).connect(g);
+        g.connect(H.master);
+        return g;
+      });
+    }
+    H.ctx.resume();
+    Promise.all(H.v.map(function (v, i) {
+      v.muted = false; v.removeAttribute('muted');
+      return Promise.resolve(v.play()).then(function () {
+        if (!(H.want && (i === H.i || H.fading))) v.pause();
+      });
+    })).then(function () {
+      H.primed = true; drawBtn();
+      if (H.want) ramp(VOL, FADE_IN);
+    }).catch(function () {
+      H.v.forEach(function (v) { v.muted = true; });
+      if (H.want) heroPlay();
+    });
+  }
+
+  function gesture(e) {
+    if (e.key === 'Escape' || sndBtn.contains(e.target)) return;
+    unlock();
+  }
+  document.addEventListener('click', gesture, true);
+  document.addEventListener('keydown', gesture, true);
+
+  sndBtn.addEventListener('click', function () {
+    if (H.sound && H.primed) {            // matikan
+      H.sound = false; ramp(0, FADE_OUT);
+    } else {                              // nyalakan
+      H.sound = true;
+      if (H.primed) { H.ctx.resume(); if (H.want) ramp(VOL, FADE_IN); }
+      else if (H.v) unlock();             // langsung di dalam klik (penting untuk iPhone)
+      else heroBuild().then(unlock);
+    }
+    drawBtn();
+  });
+
+  /* modal dibuka: hero berhenti; ditutup: lanjut lagi */
+  if ($('#modal')) new MutationObserver(function () {
+    if (modalOpen()) heroPause(); else if (hero._on) heroPlay();
+  }).observe($('#modal'), { attributes: true, attributeFilter: ['class'] });
 
   /* ============================================================
      KARTU EXCLUSIVE LAIN (glass + aksen emas)
@@ -339,23 +489,20 @@ var EXCLUSIVE = [
         var box = isHero ? media : en.target._t;
         prepare(it).then(function (m) {
           setPoster(box, m.poster);
-          if (isHero && m.video && !lite && !media._v && !media._bad) {
-            mountVideo(media, m.video, 'auto');
-            if (hero._on) heroPlay();
-          }
+          if (isHero) heroBuild(); /* siapkan 2 video lebih awal */
         });
       });
     }, { rootMargin: '800px 0px' });
     near.observe(hero); cards.forEach(function (c) { near.observe(c); });
 
-    /* hero: play saat terlihat, pause + hentikan animasi saat tidak */
+    /* hero: play saat minimal 30% terlihat, pause + hentikan animasi saat tidak */
     new IntersectionObserver(function (es) {
       es.forEach(function (en) {
-        hero._on = en.isIntersecting;
+        hero._on = en.intersectionRatio >= 0.3;
         hero.classList.toggle('idle', !en.isIntersecting);
-        if (en.isIntersecting) heroPlay(); else heroPause();
+        if (hero._on) heroPlay(); else heroPause();
       });
-    }, { threshold: 0.15 }).observe(hero);
+    }, { threshold: [0, 0.3] }).observe(hero);
 
     /* layar sentuh: kartu di tengah layar diputar, satu per satu */
     if (!canHover && C.mobileAutoplay !== false) {
