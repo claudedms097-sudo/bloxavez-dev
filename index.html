@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/app5.css">
   <link rel="stylesheet" href="css/app6.css">
   <link rel="stylesheet" href="css/monitor.css">
+  <link rel="stylesheet" href="css/exclusive.css">
 </head>
 <body>
 <div class="curtain" id="curtain"><img src="favicon.svg" alt=""><span id="count">0</span></div>
@@ -66,6 +67,16 @@
         <button class="btn ghost" data-scroll="works">Lihat project</button>
       </div>
     </div>
+
+    <section id="exclusive" aria-label="Exclusive collection">
+      <div class="ex-head">
+        <div class="eyebrow">Exclusive Collection</div>
+        <h3>Koleksi eksklusif</h3>
+        <p class="lead">Project spesial yang hanya ditampilkan di sini. Tidak dijual dan tidak bisa dibeli.</p>
+      </div>
+      <div id="exFeatured"></div>
+      <div class="ex-grid" id="exGrid"></div>
+    </section>
 
     <section id="works">
       <div class="eyebrow">Portofolio</div>
@@ -203,6 +214,7 @@
     <div class="sf-cols">
       <div>
         <h6>Jelajahi</h6>
+        <button type="button" data-scroll="exclusive">Exclusive</button>
         <button type="button" data-scroll="works">Project</button>
         <button type="button" data-scroll="services">Layanan</button>
         <button type="button" data-go="order">Order</button>
@@ -256,5 +268,6 @@
   <script src="js/monitor.js"></script>
 <script src="js/app6.js"></script>
 <script src="js/app7.js"></script>
+  <script src="js/exclusive.js"></script>
 </body>
 </html>
