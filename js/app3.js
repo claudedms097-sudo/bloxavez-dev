@@ -48,14 +48,15 @@
       item('Project', function () { scrollTo('works'); }),
       item('Layanan', function () { scrollTo('services'); }),
       item('Order', function () { requireLogin(function () { go('order'); }); }),
+      item('Dashboard', function () { requireLogin(function () { window.bxDash && bxDash(); }); }),
       item('Progress order', function () { requireLogin(showProgress); }),
       item('Audio tools', function () { if (window.openAudio) openAudio(); }), el('div', 'sp'),
       me ? item('Keluar (' + me.username + ')', logout) : item('Masuk / Daftar', function () { authDlg(); }));
   }
 
   /* ---------- akun ---------- */
-  function logout() { try { localStorage.removeItem(TK); } catch (e) {} me = null; }
-  function loadMe() { return tok() ? api('/api/auth', { body: { action: 'me' } }).then(function (j) { me = j.ok ? j : null; if (!me) logout(); return me; }) : Promise.resolve(null); }
+  function logout() { try { localStorage.removeItem(TK); } catch (e) {} me = null; dispatchEvent(new Event('bx:auth')); }
+  function loadMe() { return tok() ? api('/api/auth', { body: { action: 'me' } }).then(function (j) { me = j.ok ? j : null; if (!me) logout(); dispatchEvent(new Event('bx:auth')); return me; }) : Promise.resolve(null); }
   function requireLogin(fn) { loadMe().then(function (m) { if (m) fn(); else authDlg(fn); }); }
 
   function authDlg(after) {
@@ -75,7 +76,7 @@
           go1.disabled = false;
           if (!j.ok) { msg.textContent = j.error || 'Gagal, coba lagi.'; return; }
           try { localStorage.setItem(TK, j.token); } catch (e) {}
-          me = j; shut(D.d); setTimeout(function () { D.d.remove(); }, 400); if (after) after();
+          me = j; dispatchEvent(new Event('bx:auth')); shut(D.d); setTimeout(function () { D.d.remove(); }, 400); if (after) after();
         }).catch(function () { go1.disabled = false; msg.textContent = 'Koneksi gagal.'; });
       }
       go1.onclick = submit; p.onkeydown = function (e) { if (e.key === 'Enter') submit(); };
@@ -158,5 +159,6 @@
     }
     return c;
   }
+  window.bxAuth = { requireLogin: requireLogin, showProgress: showProgress, authDlg: authDlg, logout: logout, go: go, scrollTo: scrollTo, me: function () { return me; } };
   loadMe();
 })();
