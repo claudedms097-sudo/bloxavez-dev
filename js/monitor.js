@@ -13,7 +13,7 @@
   function ownerUrl(o) { return o && o.id ? RB + (o.type === 'Group' ? 'groups/' : 'users/') + o.id + (o.type === 'Group' ? '' : '/profile') : ''; }
   var DEMO = false;
   function okImg(u) { return typeof u === 'string' && (/^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(u) || (DEMO && u.indexOf('data:image/svg+xml') === 0)); }
-  function pic(u, x, c) { var b = el('span', c); if (okImg(u)) { var i = el('img'); i.src = u; i.alt = ''; i.loading = 'lazy'; b.appendChild(i); } else b.textContent = (x || '?').charAt(0).toUpperCase(); return b; }
+  function pic(u, x, c) { var b = el('span', c); if (okImg(u)) { var i = el('img'); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = function () { i.remove(); b.textContent = (x || '?').charAt(0).toUpperCase(); }; i.src = u; b.appendChild(i); } else b.textContent = (x || '?').charAt(0).toUpperCase(); return b; }
   function thumb(m, c) { return pic(m.icon, m.name, c || 'mon-ic'); }
   function face(img, name, c) { return pic(img, name, c || 'mon-av'); }
   function svgp(d) { var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', d); s.appendChild(p); return s; }
@@ -26,25 +26,29 @@
     if (ch) s += '<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="' + h * 0.5 + '" fill="#fff" fill-opacity=".92">' + ch + '</text>';
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(s + '</svg>');
   }
-  function demo() {
-    var N = ['Fish Tycoon', 'Island Roleplay', 'Mining Simulator X', 'Pet Paradise', 'Kota Indo RP', 'Cafe Life', 'Obby Rush', 'Sky Farm', 'Dream Mall'],
-      O = [['Budi_Dev', 'User', 11001], ['Studio Nusantara', 'Group', 5100200], ['RakaGames', 'User', 11002], ['Petal Studio', 'Group', 5100201], ['IndoWorks', 'Group', 5100202], ['Salsa_Builds', 'User', 11003], ['ObbyKing', 'User', 11004], ['FarmLab', 'Group', 5100203], ['Budi_Dev', 'User', 11001]],
-      S = ['fishing-v1', 'mining-v1', 'pet-v1'], NM = ['Aldi', 'Mira', 'Kevin', 'Sari', 'Dewa', 'Nia', 'Fikri', 'Tara', 'Gilang', 'Putri', 'Zaki', 'Rani'], now = Date.now();
-    var maps = N.map(function (n, i) {
-      var live = i !== 5 && i !== 7, sc = live ? 1 + i % 3 : 0, sv = [], ow = { id: O[i][2], name: O[i][0], type: O[i][1], img: art(i + 2, 150, 150, O[i][0].charAt(0)) };
+  function demo(real) {
+    var S = ['fishing-v1', 'mining-v1', 'pet-v1'], NM = ['Aldi', 'Mira', 'Kevin', 'Sari', 'Dewa', 'Nia', 'Fikri', 'Tara', 'Gilang', 'Putri', 'Zaki', 'Rani'], now = Date.now(), base, pool;
+    if (real) { base = real.maps.slice(0, 9); pool = real.players; }
+    else {
+      var N = ['Fish Tycoon', 'Island Roleplay', 'Mining Simulator X', 'Pet Paradise', 'Kota Indo RP', 'Cafe Life', 'Obby Rush', 'Sky Farm', 'Dream Mall'],
+        O = [['Budi_Dev', 'User', 11001], ['Studio Nusantara', 'Group', 5100200], ['RakaGames', 'User', 11002], ['Petal Studio', 'Group', 5100201], ['IndoWorks', 'Group', 5100202], ['Salsa_Builds', 'User', 11003], ['ObbyKing', 'User', 11004], ['FarmLab', 'Group', 5100203], ['Budi_Dev', 'User', 11001]];
+      base = N.map(function (n, i) { var o = O[i]; return { name: n, id: 100000000 + i * 7919, uni: 5000000 + i, owner: { id: o[2], name: o[0], type: o[1], img: art(i + 2, 150, 150, o[0].charAt(0)) }, icon: art(i, 256, 256, n.charAt(0)), cover: art(i + 1, 768, 432), rbx: { playing: 80 + i * 41, visits: 12000 + i * 83000, fav: 400 + i * 310, max: 30, created: '2024-03-0' + (i + 1), updated: '2026-11-1' + (i % 9) } }; });
+      pool = NM.map(function (n, j) { return { id: 1000 + j, n: n + (j * 7), img: art(j * 3, 64, 64, n.charAt(0)) }; });
+    }
+    var maps = base.map(function (b, i) {
+      var live = i !== 5 && i !== 7, sc = live ? 1 + i % 3 : 0, sv = [];
       for (var k = 0; k < sc; k++) {
         var c = 4 + (i * 7 + k * 5 + Math.floor(Math.random() * 4)) % 22, pl = [];
-        for (var j = 0; j < Math.min(c, 8); j++) { var pn = NM[(i + j) % 12] + (j * 7 + i); pl.push({ id: 1000 + i * 100 + j, n: pn, img: art(i * 3 + j, 64, 64, pn.charAt(0)) }); }
+        for (var j = 0; j < Math.min(c, 8, pool.length); j++) pl.push(pool[(i + k + j) % pool.length]);
         sv.push({ jobId: 'a1b2c3d4-' + i + k + 'e5f6-4789-9abc-def01234' + i + k + '56', sys: S[i % 3], ver: i % 4 ? '1.0.3' : '1.0.2', n: c, max: 30, priv: k === 2, pl: pl, at: now - k * 9000, up: 3600 * (k + 1) * 2 });
       }
-      return { id: 100000000 + i * 7919, uni: 5000000 + i, name: n, owner: ow, icon: art(i, 256, 256, n.charAt(0)), cover: art(i + 1, 768, 432), first: now - (i + 1) * 3.1 * 864e5, last: live ? now - 12000 : now - 5 * 36e5,
-        peak: 40 + i * 9, rbx: { playing: 80 + i * 41, visits: 12000 + i * 83000, fav: 400 + i * 310, max: 30, created: '2024-03-0' + (i + 1), updated: '2026-11-1' + (i % 9) },
+      return { id: b.id, uni: b.uni, name: b.name, owner: b.owner, icon: b.icon, cover: b.cover, first: now - (i + 1) * 3.1 * 864e5, last: live ? now - 12000 : now - 5 * 36e5, peak: 40 + i * 9, rbx: b.rbx,
         systems: [{ id: S[i % 3], ver: i % 4 ? '1.0.3' : '1.0.2', client: 'Client ' + (i + 1) }], servers: sv, online: live };
     });
     var hist = []; for (var q = 47; q >= 0; q--) hist.push({ t: now - q * 18e5, players: Math.round(70 + 45 * Math.sin((48 - q) / 6) + Math.random() * 18), maps: 4 + Math.round(2 * Math.sin((48 - q) / 9) + 1) });
-    return { ok: true, demo: true, now: now, maps: maps, hist: hist,
-      lics: [[0, 'fishing-v1', 'Budi (Fish Tycoon)'], [1, 'mining-v1', 'Studio Nusantara'], [3, 'pet-v1', 'Petal Studio']].map(function (x, i) { var o = O[x[0]]; return { key: 'BLX-DEMO-' + i + 'AAA-0000', sys: x[1], client: x[2], ownerId: o[2], ownerName: o[0], ownerType: o[1], img: art(x[0] + 2, 150, 150, o[0].charAt(0)), places: [], off: i === 2 }; }),
-      bad: [{ t: now - 36e5, p: 123456789, c: 99887766, k: 'BLX-7F3A', r: 'owner', n: 'Map tidak dikenal' }], fresh: [maps[3].id] };
+    var lics = [0, 1, 3].filter(function (i) { return maps[i]; }).map(function (i, x) { var o = maps[i].owner; return { key: 'BLX-DEMO-' + x + 'AAA-0000', sys: S[i % 3], client: maps[i].name, ownerId: o.id, ownerName: o.name, ownerType: o.type, img: o.img, places: [], off: x === 2 }; });
+    return { ok: true, demo: true, now: now, maps: maps, hist: hist, lics: lics, fresh: maps[3] ? [maps[3].id] : [],
+      bad: [{ t: now - 36e5, p: 123456789, c: 99887766, k: 'BLX-7F3A', r: 'owner', n: 'Map tidak dikenal' }] };
   }
 
   window.bxMonitor = function (main, A) {
@@ -56,7 +60,11 @@
 
     function load() {
       DEMO = st.demo;
-      if (st.demo) { st.d = demo(); st.at = Date.now(); st.err = ''; return paint(); }
+      if (st.demo) {
+        var fin = function (r) { st.real = r || false; st.d = demo(r || null); st.at = Date.now(); st.err = ''; paint(); };
+        if (st.real !== undefined) return fin(st.real);
+        return A.api('/api/sys?a=demo').then(function (j) { fin(j.ok && j.maps && j.maps.length > 2 ? j : null); }).catch(function () { fin(null); });
+      }
       A.api('/api/sys').then(function (j) {
         if (!j.ok) { st.err = j._s === 404 ? 'Endpoint /api/sys belum ada. Upload file api/sys.js lalu deploy ulang.' : j._s === 403 ? 'Hanya owner yang bisa membuka halaman ini.' : 'Gagal memuat data (kode ' + j._s + '). Cek konfigurasi Redis.'; st.d = null; }
         else { st.err = ''; st.d = j; st.at = Date.now(); }
@@ -86,7 +94,7 @@
       var row = el('div', 'mon-row'), p1 = el('div', 'pn'), p2 = el('div', 'pn');
       p1.append(el('h4', '', 'Pemain 24 jam terakhir'), chart(d.hist)); p2.appendChild(el('h4', '', 'Pemain per system'));
       var tot = Math.max(1, players); sysIds.forEach(function (s, i) {
-        var v = byS[s] || 0, b = el('div', 'bar'), f = el('i'); f.style.width = Math.max(v ? 4 : 0, v / tot * 100) + '%'; f.style.background = COL[i % COL.length];
+        var v = byS[s] || 0, b = el('div', 'mbar'), f = el('i'); f.style.width = Math.max(v ? 4 : 0, v / tot * 100) + '%'; f.style.background = COL[i % COL.length];
         var hd = el('div', 'bh'); hd.append(el('span', '', s), el('b', '', nf(v))); b.append(hd, el('div', 'bt')); b.lastChild.appendChild(f); p2.appendChild(b);
       });
       if (!sysIds.length) p2.appendChild(el('p', 'sub', 'Belum ada system terdaftar.'));
@@ -94,7 +102,7 @@
       var ow = {}; maps.forEach(function (x) { var o = x.owner, id = (o.type || 'User') + (o.id || x.id), r = ow[id] || (ow[id] = { o: o, n: 0, p: 0, on: 0 }); r.n++; r.p += sumP(x); if (x.online) r.on++; });
       var ol = Object.keys(ow).map(function (i) { return ow[i]; }).sort(function (a, b) { return b.p - a.p || b.n - a.n; }).slice(0, 6), p3 = el('div', 'pn'), og = el('div', 'own');
       p3.appendChild(el('h4', '', 'Owner / client teratas'));
-      ol.forEach(function (r) { var it = el('div', 'ow'), t = el('div', 'tx'); t.append(el('b', '', r.o.name || ('ID ' + r.o.id)), el('small', '', (r.o.type === 'Group' ? 'Group' : 'User') + ' · ' + r.n + ' map · ' + r.on + ' aktif')); it.append(face(r.o.img, r.o.name, 'mon-av lgx' + (r.o.type === 'Group' ? ' grp' : '')), t, el('span', 'ow-p', nf(r.p) + ' pemain')); og.appendChild(it); });
+      ol.forEach(function (r) { var it = el('div', 'ow'), t = el('div', 'mtx'); t.append(el('b', '', r.o.name || ('ID ' + r.o.id)), el('small', '', (r.o.type === 'Group' ? 'Group' : 'User') + ' · ' + r.n + ' map · ' + r.on + ' aktif')); it.append(face(r.o.img, r.o.name, 'mon-av lgx' + (r.o.type === 'Group' ? ' grp' : '')), t, el('span', 'ow-p', nf(r.p) + ' pemain')); og.appendChild(it); });
       if (!ol.length) og.appendChild(el('p', 'sub', 'Belum ada owner terdeteksi.'));
       p3.appendChild(og); body.appendChild(p3);
 
@@ -132,18 +140,18 @@
     function open(n, m) { n.tabIndex = 0; n.setAttribute('role', 'button'); n.onclick = function () { drawer(m); }; n.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drawer(m); } }; return n; }
     function ownLine(m) { var s = el('small', 'mc-ow'); s.append(face(m.owner.img, m.owner.name, 'mon-av xs' + (m.owner.type === 'Group' ? ' grp' : '')), el('span', '', (m.owner.type === 'Group' ? 'Group ' : '') + (m.owner.name || 'Owner tidak diketahui'))); return s; }
     function card(m) {
-      var c = el('div', 'mc'), cv = el('div', 'mc-cv'), bd = el('span', 'mc-bd'), pp = el('span', 'mc-pp', nf(sumP(m)) + ' pemain'), b = el('div', 'mc-b'), h = el('div', 'mc-h'), t = el('div', 'mc-t'), g = el('div', 'mc-g'), sc = el('div', 'chips');
+      var c = el('div', 'mc'), cv = el('div', 'mc-cv'), bd = el('span', 'mc-bd'), pp = el('span', 'mc-pp', nf(sumP(m)) + ' pemain'), b = el('div', 'mc-b'), h = el('div', 'mc-h'), t = el('div', 'mc-t'), g = el('div', 'mc-g'), sc = el('div', 'mchips');
       bd.append(live(m), document.createTextNode(m.online ? 'Aktif' : 'Offline')); cv.append(pic(m.cover || m.icon, m.name, 'mon-cv'), bd, pp);
       t.append(el('b', '', m.name), ownLine(m)); h.append(thumb(m), t);
       [[m.servers.length, 'server'], [m.peak, 'puncak'], [m.rbx && m.rbx.playing != null ? nf(m.rbx.playing) : '-', 'di Roblox']].forEach(function (x) { var s = el('div'); s.append(el('b', '', String(x[0])), el('span', '', x[1])); g.appendChild(s); });
-      m.systems.forEach(function (s) { sc.appendChild(el('span', 'chip', s.id + ' v' + s.ver)); });
+      m.systems.forEach(function (s) { sc.appendChild(el('span', 'mchip', s.id + ' v' + s.ver)); });
       b.append(h, g, sc, el('small', 'mc-f', m.online ? 'Aktif · ' + ago(m.last) : 'Offline · terakhir ' + ago(m.last))); c.append(cv, b); return open(c, m);
     }
     function rowOf(m) {
-      var r = el('div', 'tr'), a = el('span', 'tm'), t = el('span'), sc = el('span', 'chips'), ow = el('span', 'tm');
+      var r = el('div', 'tr'), a = el('span', 'tm'), t = el('span'), sc = el('span', 'mchips'), ow = el('span', 'tm');
       t.append(el('b', '', m.name), el('small', '', 'PlaceId ' + m.id)); a.append(live(m), thumb(m, 'mon-ic sm'), t);
       ow.append(face(m.owner.img, m.owner.name, 'mon-av sm' + (m.owner.type === 'Group' ? ' grp' : '')), el('span', '', m.owner.name || '-'));
-      m.systems.forEach(function (s) { sc.appendChild(el('span', 'chip', s.id)); });
+      m.systems.forEach(function (s) { sc.appendChild(el('span', 'mchip', s.id)); });
       r.append(a, ow, sc, el('span', '', String(m.servers.length)), el('span', '', nf(sumP(m))), el('span', '', ago(m.last))); return open(r, m);
     }
 
@@ -171,15 +179,15 @@
       var r = m.rbx || {}, gr = el('div', 'dr-g');
       [['Pemain sekarang', nf(sumP(m))], ['Server aktif', m.servers.length], ['Puncak pemain', nf(m.peak)], ['Pemain di Roblox', r.playing != null ? nf(r.playing) : '-'], ['Visits', r.visits != null ? nf(r.visits) : '-'], ['Favorit', r.fav != null ? nf(r.fav) : '-'], ['Maks pemain/server', r.max || '-'], ['Dibuat', r.created ? dt(r.created) : '-'], ['Update map', r.updated ? dt(r.updated) : '-'], ['Pertama terlihat', dt(m.first)], ['PlaceId', String(m.id)], ['UniverseId', String(m.uni || '-')], ['Owner ID', String(m.owner.id || '-')]].forEach(function (a) { var c = el('div'); c.append(el('span', '', a[0]), el('b', '', String(a[1]))); gr.appendChild(c); });
       pn.appendChild(gr);
-      pn.appendChild(el('h4', '', 'System yang dipakai')); var sc = el('div', 'chips'); m.systems.forEach(function (s) { sc.appendChild(el('span', 'chip', s.id + ' v' + s.ver + (s.client ? ' · ' + s.client : ''))); }); pn.appendChild(sc);
+      pn.appendChild(el('h4', '', 'System yang dipakai')); var sc = el('div', 'mchips'); m.systems.forEach(function (s) { sc.appendChild(el('span', 'mchip', s.id + ' v' + s.ver + (s.client ? ' · ' + s.client : ''))); }); pn.appendChild(sc);
       pn.appendChild(el('h4', '', 'Server aktif (' + m.servers.length + ')'));
       if (!m.servers.length) pn.appendChild(el('p', 'sub', 'Tidak ada server berjalan saat ini.'));
       m.servers.forEach(function (s) {
-        var c = el('div', 'sv'), hd = el('div', 'sv-h'), b = el('div', 'bt'), f = el('i'), cj = el('button', 'btn ghost', 'Salin JobId'), pl = el('div', 'chips');
+        var c = el('div', 'sv'), hd = el('div', 'sv-h'), b = el('div', 'bt'), f = el('i'), cj = el('button', 'btn ghost', 'Salin JobId'), pl = el('div', 'mchips');
         cj.type = 'button'; cj.onclick = function () { copy(s.jobId, cj); }; f.style.width = Math.min(100, s.n / Math.max(1, s.max) * 100) + '%'; b.appendChild(f);
         hd.append(el('b', '', s.n + '/' + s.max + ' pemain'), el('small', '', (s.priv ? 'Private · ' : '') + s.sys + ' v' + s.ver + ' · aktif ' + dur(s.up) + ' · ' + ago(s.at)), cj);
-        s.pl.forEach(function (p) { var a = p.id ? link(RB + 'users/' + p.id + '/profile', '', 'chip pl') : el('span', 'chip pl'); a.append(face(p.img, p.n, 'mon-av xs'), el('span', '', p.n)); pl.appendChild(a); });
-        if (s.n > s.pl.length) pl.appendChild(el('span', 'chip', '+' + (s.n - s.pl.length) + ' lainnya'));
+        s.pl.forEach(function (p) { var a = p.id ? link(RB + 'users/' + p.id + '/profile', '', 'mchip mpl') : el('span', 'mchip mpl'); a.append(face(p.img, p.n, 'mon-av xs'), el('span', '', p.n)); pl.appendChild(a); });
+        if (s.n > s.pl.length) pl.appendChild(el('span', 'mchip', '+' + (s.n - s.pl.length) + ' lainnya'));
         c.append(hd, el('small', 'jid', s.jobId), b, pl); pn.appendChild(c);
       });
       ov.appendChild(pn); document.body.appendChild(ov); requestAnimationFrame(function () { ov.classList.add('on'); });
@@ -198,7 +206,7 @@
         A.api('/api/sys', { body: { action: 'create', sys: s.value, client: c.value, ownerType: ty.value, owner: o.value, places: p.value } }).then(function (j) { go.disabled = false; if (!j.ok) { msg.textContent = j.error || 'Gagal membuat license.'; return; } msg.textContent = 'License dibuat untuk ' + (j.rec.ownerName || 'PlaceId') + ': ' + j.key; load(); }).catch(function () { go.disabled = false; msg.textContent = 'Koneksi gagal.'; });
       };
       d.lics.forEach(function (l) {
-        var r = el('div', 'lr'), t = el('div', 'tx'), tg = el('button', 'btn ghost', l.off ? 'Aktifkan' : 'Cabut'), cp = el('button', 'btn ghost', 'Salin key'), dl = el('button', 'btn ghost', 'Hapus'), ac = el('div', 'lr-a');
+        var r = el('div', 'lr'), t = el('div', 'mtx'), tg = el('button', 'btn ghost', l.off ? 'Aktifkan' : 'Cabut'), cp = el('button', 'btn ghost', 'Salin key'), dl = el('button', 'btn ghost', 'Hapus'), ac = el('div', 'lr-a');
         tg.type = cp.type = dl.type = 'button';
         t.append(el('b', '', l.sys + (l.client ? ' · ' + l.client : '')), el('small', '', (l.ownerId ? (l.ownerType === 'Group' ? 'Group ' : 'User ') + l.ownerName + ' (ID ' + l.ownerId + ')' : 'Semua owner') + (l.places && l.places.length ? ' · ' + l.places.length + ' PlaceId' : '') + (l.off ? ' · DICABUT' : '')), el('small', 'k', l.key.slice(0, 8) + '…'));
         cp.onclick = function () { copy(l.key, cp); };
