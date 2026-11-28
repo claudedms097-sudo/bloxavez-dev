@@ -27,17 +27,17 @@
   }
   function open(t) {
     A.requireLogin(function () {
-      tab = t || 'home'; root.classList.add('on'); document.body.style.overflow = 'hidden';
+      tab = t || 'home'; root.classList.add('on'); document.body.classList.add('in-app'); document.body.style.overflow = 'hidden';
       if (location.hash !== '#dashboard') { history.pushState(null, '', '#dashboard'); pushed = true; }
       requestAnimationFrame(function () { mark(true); }); main.replaceChildren(el('p', 'sub', 'Memuat…'));
       profApi().then(function (j) { if (j.ok) prof = j; paintMe(); mark(); show(); });
     });
   }
   function close() {
-    root.classList.remove('on'); document.body.style.overflow = '';
+    root.classList.remove('on'); document.body.classList.remove('in-app'); document.body.style.overflow = '';
     if (location.hash === '#dashboard') { if (pushed) history.back(); else history.replaceState(null, '', '#home'); } pushed = false;
   }
-  addEventListener('popstate', function () { if (location.hash !== '#dashboard' && root.classList.contains('on')) { root.classList.remove('on'); document.body.style.overflow = ''; pushed = false; } });
+  addEventListener('popstate', function () { if (location.hash !== '#dashboard' && root.classList.contains('on')) { root.classList.remove('on'); document.body.classList.remove('in-app'); document.body.style.overflow = ''; pushed = false; } });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('on') && !document.querySelector('.dlg.on')) close(); });
 
   var slide = el('i', 'slide'), btns = {}, meBox = el('div', 'me');
