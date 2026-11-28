@@ -1,0 +1,33 @@
+/* app5.css: halaman dashboard dengan sidebar glass */
+.app5{position:fixed;inset:0;z-index:70;display:none;gap:14px;padding:14px;background:radial-gradient(60vmax 50vmax at 0% 0%,rgba(255,106,19,.22),transparent 60%),radial-gradient(50vmax 40vmax at 100% 100%,rgba(138,43,226,.2),transparent 60%),#07070a;color:var(--ink)}
+.app5.on{display:flex}
+.a5side{width:264px;flex:none;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:30px;background:rgba(255,255,255,.07);backdrop-filter:var(--blur-strong);-webkit-backdrop-filter:var(--blur-strong);border:1px solid var(--glass-edge-dim);box-shadow:inset 0 1px 0 var(--glass-edge),0 24px 60px rgba(0,0,0,.4);overflow:auto}
+.a5side h5{display:flex;align-items:center;gap:10px;margin:4px 6px 14px;font:700 15px var(--body);letter-spacing:.04em}
+.a5side h5 img{width:34px;height:34px;border-radius:50%}
+.a5side .it{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:18px;cursor:pointer;color:var(--ink-2);font:500 15px var(--body);transition:background .25s var(--ease),color .25s}
+.a5side .it svg,.a5side .it+svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.a5side .it:hover{background:var(--glass-hi);color:var(--ink)}
+.a5side .it:focus-visible{outline:2px solid var(--orange)}
+.a5side .it.on{background:rgba(255,255,255,.92);color:#16161a;box-shadow:0 6px 24px rgba(255,255,255,.12)}
+.a5side .sp{flex:1;min-height:12px}
+.a5side .me{display:flex;align-items:center;gap:10px;padding:10px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-edge-dim);margin-top:6px}
+.a5side .me .av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--glass-hi);display:grid;place-items:center;font-weight:700;color:var(--orange-2);overflow:hidden;flex:none}
+.a5side .me b{display:block;font-size:14px}.a5side .me span{font-size:12px;color:var(--ink-3)}
+.a5main{flex:1;min-width:0;overflow:auto;padding:6px 8px 24px;overscroll-behavior:contain}
+.a5main h2{margin:6px 0 4px;font:700 clamp(22px,3vw,30px) var(--body)}
+.a5main .sub{margin:0 0 18px;color:var(--ink-2);font-size:14px}
+.a5main .pn{padding:20px;border-radius:var(--r-lg);background:rgba(255,255,255,.07);border:1px solid var(--glass-edge-dim);box-shadow:inset 0 1px 0 var(--glass-edge-dim);margin-bottom:14px}
+.a5main .pn h4{margin:0 0 6px;font-size:16px}
+.a5main .dgrid{margin:6px 0}
+.a5main .dlg{position:static;display:block;opacity:1;pointer-events:auto;background:none;padding:0;overflow:visible;transition:none}
+.avbig{position:relative;display:grid;place-items:center;width:96px;height:96px;aspect-ratio:1;border-radius:50%;overflow:hidden;cursor:pointer;background:var(--glass-hi);border:2px solid var(--glass-edge);font:700 36px var(--body);color:var(--orange-2);flex:none}
+.avbig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.avbig em{position:absolute;left:0;right:0;bottom:0;padding:4px 0;background:rgba(0,0,0,.6);font:500 11px var(--body);font-style:normal;text-align:center;color:#fff}
+.avbig input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.prow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+@media(max-width:800px){
+  .app5{flex-direction:column;padding:10px;gap:10px}
+  .a5side{width:auto;flex-direction:row;align-items:center;padding:8px;border-radius:24px;overflow-x:auto;gap:4px}
+  .a5side h5,.a5side .sp,.a5side .me{display:none}
+  .a5side .it{padding:0 12px;white-space:nowrap;min-height:42px}
+}
