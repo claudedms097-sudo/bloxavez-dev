@@ -321,3 +321,12 @@
 .ex-view .ex-show .m>*{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
 .ex-link{align-self:flex-start;color:var(--gold-2);font-size:.9rem}
 .ex-view p{margin:0 0 16px;line-height:1.55;color:rgba(255,255,255,.75)}
+
+/* sisi logo menyatu: tanpa garis dan tanpa tepi kotak */
+.rm-gate form.wc-card{padding:0}
+@media (min-width:720px){
+  .rm-gate form.wc-card{background:
+    radial-gradient(circle farthest-side at 21% 50%,rgba(255,106,19,.3),rgba(255,106,19,.12) 22%,rgba(255,106,19,.03) 36%,transparent 48%),
+    #0f0e0e}
+  .rm-gate .wc-side{background:none;border:0;box-shadow:none}
+}
