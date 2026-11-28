@@ -49,7 +49,7 @@
       item('Layanan', function () { scrollTo('services'); }),
       item('Order', function () { requireLogin(function () { go('order'); }); }),
       item('Progress order', function () { requireLogin(showProgress); }),
-      item('Audio tools', null, 'segera', true), el('div', 'sp'),
+      item('Audio tools', function () { if (window.openAudio) openAudio(); }), el('div', 'sp'),
       me ? item('Keluar (' + me.username + ')', logout) : item('Masuk / Daftar', function () { authDlg(); }));
   }
 
