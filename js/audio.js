@@ -116,7 +116,7 @@
         var kind = fmt.value.split('-'), p = kind[0] === 'mp3' ? loadLame().then(function () { return mp3Blob(ab, +kind[1]); }) : Promise.resolve(wavBlob(ab));
         return p.then(function (blob) {
           var a = el('a'); a.href = URL.createObjectURL(blob); a.download = name + '-edit.' + kind[0]; document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); st.textContent = 'Selesai: ' + a.download + ' (' + (blob.size / 1048576).toFixed(1) + ' MB)';
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); window.bxTrack && bxTrack('audio'); st.textContent = 'Selesai: ' + a.download + ' (' + (blob.size / 1048576).toFixed(1) + ' MB)';
         });
       }).catch(function (e) { st.textContent = 'Gagal: ' + (e && e.message || 'coba file lain'); }).then(function () { exp.disabled = false; });
     };
