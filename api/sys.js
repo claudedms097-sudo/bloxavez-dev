@@ -12,20 +12,49 @@ const txt = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/
 const jp = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };
 const res_ = (r) => r.map((x) => x.result);
 
-// info map dari API publik Roblox (hanya bisa dari server, tidak dari dalam game)
+// semua pemanggilan API publik Roblox hanya bisa dari server (tidak dari dalam game)
+const get = (url, opt) => fetch(url, Object.assign({ signal: AbortSignal.timeout(4000) }, opt)).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+
+// foto profil user / ikon group, di-cache di Redis (hash "av") selama 7 hari
+async function faces(users, groups) {
+  const ks = [...new Set([...users.map((i) => 'u:' + i), ...groups.map((i) => 'g:' + i)])].slice(0, 100);
+  if (!ks.length) return {};
+  const c = (await redis([['HMGET', 'av', ...ks]]))[0].result || [], out = {}, miss = [];
+  ks.forEach((k, i) => (c[i] ? (out[k] = c[i]) : miss.push(k)));
+  if (miss.length) {
+    const U = miss.filter((k) => k[0] === 'u').map((k) => k.slice(2)), G = miss.filter((k) => k[0] === 'g').map((k) => k.slice(2));
+    const [a, b] = await Promise.all([
+      U.length ? get('https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=' + U.join(',') + '&size=150x150&format=Png&isCircular=false') : {},
+      G.length ? get('https://thumbnails.roblox.com/v1/groups/icons?groupIds=' + G.join(',') + '&size=150x150&format=Png&isCircular=false') : {}
+    ]);
+    const w = [];
+    (a.data || []).forEach((x) => { if (x.imageUrl && x.state === 'Completed') { out['u:' + x.targetId] = x.imageUrl; w.push('u:' + x.targetId, x.imageUrl); } });
+    (b.data || []).forEach((x) => { if (x.imageUrl && x.state === 'Completed') { out['g:' + x.targetId] = x.imageUrl; w.push('g:' + x.targetId, x.imageUrl); } });
+    if (w.length) await redis([['HSET', 'av', ...w], ['EXPIRE', 'av', '604800']]);
+  }
+  return out;
+}
+
+// info map: nama, owner, statistik, ikon, gambar sampul
 async function enrich(unis) {
   const u = [...new Set(unis.filter(Boolean))].slice(0, 30);
   if (!u.length) return {};
-  const get = (url) => fetch(url, { signal: AbortSignal.timeout(4000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  const [g, t] = await Promise.all([
-    get('https://games.roblox.com/v1/games?universeIds=' + u.join(',')),
-    get('https://thumbnails.roblox.com/v1/games/icons?universeIds=' + u.join(',') + '&size=256x256&format=Png&isCircular=false')
+  const ids = u.join(',');
+  const [g, t, cv] = await Promise.all([
+    get('https://games.roblox.com/v1/games?universeIds=' + ids),
+    get('https://thumbnails.roblox.com/v1/games/icons?universeIds=' + ids + '&size=256x256&format=Png&isCircular=false'),
+    get('https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=' + ids + '&countPerUniverse=1&size=768x432&format=Png&isCircular=false')
   ]);
-  const icon = {}; (t.data || []).forEach((x) => { icon[x.targetId] = x.imageUrl; });
+  const icon = {}, cover = {};
+  (t.data || []).forEach((x) => { icon[x.targetId] = x.imageUrl; });
+  (cv.data || []).forEach((x) => { const h = x.thumbnails && x.thumbnails[0]; if (h && h.state === 'Completed') cover[x.universeId] = h.imageUrl; });
+  const cr = (g.data || []).map((x) => x.creator).filter(Boolean);
+  const fc = await faces(cr.filter((c) => c.type !== 'Group').map((c) => c.id), cr.filter((c) => c.type === 'Group').map((c) => c.id));
   const out = {};
   (g.data || []).forEach((x) => {
-    out[x.id] = { name: x.name, owner: x.creator ? { id: x.creator.id, name: x.creator.name, type: x.creator.type } : null,
-      playing: x.playing, visits: x.visits, fav: x.favoritedCount, max: x.maxPlayers, created: x.created, updated: x.updated, icon: icon[x.id] || '' };
+    const c = x.creator;
+    out[x.id] = { name: x.name, owner: c ? { id: c.id, name: c.name, type: c.type, img: fc[(c.type === 'Group' ? 'g:' : 'u:') + c.id] || '' } : null,
+      playing: x.playing, visits: x.visits, fav: x.favoritedCount, max: x.maxPlayers, created: x.created, updated: x.updated, icon: icon[x.id] || '', cover: cover[x.id] || '' };
   });
   return out;
 }
@@ -37,9 +66,14 @@ async function ping(req, res) {
   if (await L.hit('rl:ping:' + L.ip(req), 60) > 120) return res.status(429).json({ ok: false });
 
   const lic = jp((await redis([['HGET', 'lics', key]]))[0].result);
-  if (!lic || (lic.places && lic.places.length && !lic.places.includes(placeId))) {
-    // key salah atau dipakai di map yang tidak diizinkan: catat sebagai peringatan
-    await redis([['ZADD', 'bad', String(now), JSON.stringify({ t: now, p: placeId, k: key.slice(0, 8), r: lic ? 'place' : 'key', n: txt(b.mapName, 60) })], ['ZREMRANGEBYRANK', 'bad', '0', '-101']]);
+  // license terikat ke owner/creator game (ID dari game.CreatorId), PlaceId hanya pembatas tambahan
+  const cid = num(b.creatorId, 1e13), ct = txt(b.creatorType, 8);
+  let why = '';
+  if (!lic) why = 'key';
+  else if (lic.ownerId && (cid !== lic.ownerId || (lic.ownerType && ct !== lic.ownerType))) why = 'owner';
+  else if (lic.places && lic.places.length && !lic.places.includes(placeId)) why = 'place';
+  if (why) {
+    await redis([['ZADD', 'bad', String(now), JSON.stringify({ t: now, p: placeId, c: cid, k: key.slice(0, 8), r: why, n: txt(b.mapName, 60) })], ['ZREMRANGEBYRANK', 'bad', '0', '-101']]);
     return res.status(403).json({ ok: false });
   }
   if (lic.off) return res.json({ ok: true, kill: true });
@@ -97,11 +131,18 @@ async function overview(res) {
 
   const servers = {};
   act.forEach((x, i) => { const o = jp(sv[i]); if (o) (servers[o.p] = servers[o.p] || []).push(Object.assign({ jobId: x[1].split(':')[1] }, o)); });
+  // foto pemain dan pemilik license
+  const pu = [];
+  Object.keys(servers).forEach((p) => servers[p].forEach((sv2) => sv2.pl.forEach((x) => { if (x.id && pu.indexOf(x.id) < 0) pu.push(x.id); })));
+  const lu = lics.filter((l) => l.ownerId && l.ownerType !== 'Group').map((l) => l.ownerId), lg = lics.filter((l) => l.ownerId && l.ownerType === 'Group').map((l) => l.ownerId);
+  const fc = await faces([...lu, ...pu.slice(0, 60)], lg);
+  lics.forEach((l) => { if (l.ownerId) l.img = fc[(l.ownerType === 'Group' ? 'g:' : 'u:') + l.ownerId] || ''; });
+  Object.keys(servers).forEach((p) => servers[p].forEach((sv2) => sv2.pl.forEach((x) => { x.img = fc['u:' + x.id] || ''; })));
   const out = places.map((p) => {
     const h = maps[p], r = jp(h.rbx), sl = servers[p] || [];
     const systems = Object.keys(h).filter((k) => k.startsWith('v:')).map((k) => ({ id: k.slice(2), ver: h[k], client: h['c:' + k.slice(2)] || '' }));
     return { id: Number(p), uni: Number(h.uni) || 0, name: (r && r.name) || h.name || 'Map ' + p,
-      owner: (r && r.owner) || { id: Number(h.cid) || 0, name: '', type: h.ct || 'User' }, icon: (r && r.icon) || '', rbx: r,
+      owner: (r && r.owner) || { id: Number(h.cid) || 0, name: '', type: h.ct || 'User' }, icon: (r && r.icon) || '', cover: (r && r.cover) || '', rbx: r,
       first: Number(h.first) || 0, last: Number(h.last) || 0, peak: peak[p] || 0, systems, servers: sl, online: sl.length > 0 };
   });
   res.json({ ok: true, now, lics, maps: out, hist, bad: (a[2] || []).map(jp).filter(Boolean).reverse(), fresh: (a[3] || []).map(Number) });
@@ -112,9 +153,29 @@ async function admin(req, res) {
   if (b.action === 'create') {
     const sys = txt(b.sys, 30).toLowerCase().replace(/[^a-z0-9_-]/g, '');
     if (!sys) return res.status(400).json({ ok: false, error: 'ID system wajib diisi (huruf kecil, angka, - atau _).' });
-    const key = ('BLX-' + crypto.randomBytes(8).toString('hex').toUpperCase().replace(/(.{4})/g, '$1-')).slice(0, -1);
+    const ot = b.ownerType === 'Group' ? 'Group' : 'User', oi = txt(b.owner, 40);
     const places = String(b.places || '').split(/[\s,]+/).map(Number).filter((n) => n > 0);
-    const rec = { sys, client: txt(b.client, 40), places, off: false, at: Date.now() };
+    let ownerId = 0, ownerName = '';
+    if (oi) {
+      if (ot === 'Group') {
+        if (!/^\d+$/.test(oi)) return res.status(400).json({ ok: false, error: 'Untuk group, isi ID group (angka).' });
+        const g = await get('https://groups.roblox.com/v1/groups/' + oi);
+        if (!g.id) return res.status(400).json({ ok: false, error: 'Group tidak ditemukan.' });
+        ownerId = g.id; ownerName = g.name;
+      } else if (/^\d+$/.test(oi)) {
+        const u = await get('https://users.roblox.com/v1/users/' + oi);
+        if (!u.id) return res.status(400).json({ ok: false, error: 'User ID tidak ditemukan.' });
+        ownerId = u.id; ownerName = u.name;
+      } else {
+        const r = await get('https://users.roblox.com/v1/usernames/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usernames: [oi], excludeBannedUsers: false }) });
+        const u = r.data && r.data[0];
+        if (!u) return res.status(400).json({ ok: false, error: 'Username tidak ditemukan.' });
+        ownerId = u.id; ownerName = u.name;
+      }
+    }
+    if (!ownerId && !places.length) return res.status(400).json({ ok: false, error: 'Isi username/ID owner game, atau minimal satu PlaceId.' });
+    const key = ('BLX-' + crypto.randomBytes(8).toString('hex').toUpperCase().replace(/(.{4})/g, '$1-')).slice(0, -1);
+    const rec = { sys, client: txt(b.client, 40), ownerId, ownerName, ownerType: ownerId ? ot : '', places, off: false, at: Date.now() };
     await redis([['HSET', 'lics', key, JSON.stringify(rec)]]);
     return res.json({ ok: true, key, rec });
   }
