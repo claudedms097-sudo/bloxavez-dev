@@ -82,11 +82,7 @@ var EXCLUSIVE = [
         c.type = 'button';
         c.setAttribute('aria-label', 'Peringkat ' + (k + 1) + ': ' + r.w.title + ', ' + r.n + ' terjual');
         var t = el('div', 'pop-thumb');
-        if (r.w.thumb) {
-          var im = document.createElement('img');
-          im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = r.w.thumb;
-          t.appendChild(im);
-        }
+        c._i = r.i; c._thumb = r.w.thumb || '';
         t.appendChild(el('span', 'pop-rank', String(k + 1)));
         var m = el('div', 'pop-meta');
         m.append(el('b', '', r.w.title), el('span', '', r.w.cat));
@@ -106,8 +102,51 @@ var EXCLUSIVE = [
         grid.appendChild(c);
         reveal(c);
       });
+      fillPics();
+    }
+    /* gambar diambil dari kartu project yang sama (img / poster / background) */
+    function cardPic(i) {
+      var c = document.querySelectorAll('#list .card')[i];
+      if (!c) return '';
+      var im = c.querySelector('img');
+      if (im) {
+        var u = im.currentSrc || im.getAttribute('src') || im.getAttribute('data-src');
+        if (u && !/^data:image\/(gif|svg)/.test(u)) return u;
+      }
+      var v = c.querySelector('video[poster]');
+      if (v) return v.getAttribute('poster');
+      var all = [c].concat([].slice.call(c.querySelectorAll('*')));
+      for (var n = 0; n < all.length; n++) {
+        var m = /url\(["']?(.*?)["']?\)/.exec(getComputedStyle(all[n]).backgroundImage);
+        if (m) return m[1];
+      }
+      return '';
+    }
+    function fillPics() {
+      [].forEach.call(grid.children, function (c) {
+        var t = c.firstChild;
+        if (t.querySelector('img')) return;
+        var src = c._thumb || cardPic(c._i);
+        if (!src || (t._bad && t._bad[src])) return;
+        var im = document.createElement('img');
+        im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
+        im.onerror = function () {
+          (t._bad = t._bad || {})[src] = true;
+          c._thumb = ''; im.remove(); fillPics();
+        };
+        im.src = src;
+        t.insertBefore(im, t.firstChild);
+      });
     }
     draw();
+    var list = $('#list'), wait = 0;
+    function later() { clearTimeout(wait); wait = setTimeout(fillPics, 120); }
+    if (list) {
+      new MutationObserver(later).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'style', 'poster'] });
+      list.addEventListener('load', later, true);
+    }
+    window.addEventListener('load', later);
+    setTimeout(fillPics, 1500); setTimeout(fillPics, 4000);
 
     /* angka asli dari server (jumlah order), sama seperti label "terjual" di kartu */
     fetch('/api/orders?stats=1').then(function (r) { return r.json(); }).then(function (j) {
@@ -137,6 +176,11 @@ var EXCLUSIVE = [
     return cache[id];
   }
   function thumbUrl(id, w) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (w || 1000); }
+  /* alamat cadangan gambar sampul Drive */
+  function picList(src) {
+    var m = /drive\.google\.com\/thumbnail\?id=([^&]+)/.exec(src);
+    return m ? [src, 'https://lh3.googleusercontent.com/d/' + m[1] + '=w1000'] : [src];
+  }
   /* beberapa alamat untuk satu file Drive; kalau satu gagal, pemutar mencoba berikutnya */
   function driveSrcs(id) {
     var a = [];
@@ -196,11 +240,15 @@ var EXCLUSIVE = [
   function setPoster(box, src) {
     if (!src || box._poster) return;
     var im = document.createElement('img');
-    im.className = 'ex-pic'; im.alt = ''; im.decoding = 'async'; im.loading = 'lazy';
+    var srcs = picList(src), n = 0;
+    im.className = 'ex-pic'; im.alt = ''; im.decoding = 'async';
     im.referrerPolicy = 'no-referrer';
     im.onload = function () { im.classList.add('ok'); };
-    im.onerror = function () { im.remove(); box._poster = null; };
-    im.src = src;
+    im.onerror = function () {
+      if (++n < srcs.length) { im.src = srcs[n]; return; }
+      im.remove(); box._poster = null;
+    };
+    im.src = srcs[0];
     box.insertBefore(im, box.firstChild);
     box._poster = im;
   }
@@ -298,6 +346,8 @@ var EXCLUSIVE = [
         v.style.opacity = '0';
         return v;
       });
+      /* kalau pengunjung sudah pernah tap/klik, suara langsung aktif */
+      if (navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(unlock, 0);
       return true;
     });
     return H.build;
@@ -334,7 +384,7 @@ var EXCLUSIVE = [
   }
 
   function heroPlay() {
-    H.want = !!hero._on && !document.hidden && !modalOpen();
+    H.want = !!hero._on && !document.hidden && !modalOpen() && !current;
     if (!H.want) return;
     clearTimeout(H.stopT);
     heroBuild().then(function (ok) {
@@ -388,6 +438,7 @@ var EXCLUSIVE = [
       H.primed = true; drawBtn();
       if (H.want) ramp(VOL, FADE_IN);
     }).catch(function () {
+      if (H.primed) return;
       H.v.forEach(function (v) { v.muted = true; });
       if (H.want) heroPlay();
     });
@@ -396,48 +447,105 @@ var EXCLUSIVE = [
   function gesture(e) {
     if (e.key === 'Escape' || sndBtn.contains(e.target)) return;
     unlock();
+    unlockCards();
   }
-  document.addEventListener('click', gesture, true);
-  document.addEventListener('keydown', gesture, true);
+  /* sentuhan pertama di mana saja langsung mengaktifkan suara */
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) {
+    document.addEventListener(n, gesture, true);
+  });
 
   sndBtn.addEventListener('click', function () {
     if (H.sound && H.primed) {            // matikan
       H.sound = false; ramp(0, FADE_OUT);
+      if (current && current._t._v) current._t._v.muted = true;
     } else {                              // nyalakan
       H.sound = true;
       if (H.primed) { H.ctx.resume(); if (H.want) ramp(VOL, FADE_IN); }
       else if (H.v) unlock();             // langsung di dalam klik (penting untuk iPhone)
       else heroBuild().then(unlock);
+      unlockCards();
+      if (current && current._t._v) cardSound(current._t._v);
     }
     drawBtn();
   });
 
   /* modal dibuka: hero berhenti; ditutup: lanjut lagi */
   if ($('#modal')) new MutationObserver(function () {
-    if (modalOpen()) heroPause(); else if (hero._on) heroPlay();
+    if (modalOpen()) { cardStop(current); heroPause(); } else if (hero._on) heroPlay();
   }).observe($('#modal'), { attributes: true, attributeFilter: ['class'] });
 
   /* ============================================================
      KARTU EXCLUSIVE LAIN (glass + aksen emas)
      ============================================================ */
-  var cards = [], current = null;
+  var cards = [], current = null, cardAudio = false;
+
+  /* volume naik / turun pelan (iPhone mengabaikan volume, suaranya langsung) */
+  function fadeVol(v, to, dur, done) {
+    clearInterval(v._f);
+    var from = v.volume, t0 = Date.now();
+    v._f = setInterval(function () {
+      var p = Math.min((Date.now() - t0) / (dur * 1000), 1);
+      v.volume = Math.max(0, Math.min(1, from + (to - from) * p));
+      if (p >= 1) { clearInterval(v._f); if (done) done(); }
+    }, 40);
+  }
+  /* putar kartu dengan suara; kalau browser menolak, putar bisu dulu */
+  function cardSound(v) {
+    clearInterval(v._f);
+    v.muted = !(H.sound && cardAudio);
+    if (!v.muted) v.volume = 0;
+    var p = v.play();
+    if (p && p.then) p.then(function () {
+      if (!v.muted) fadeVol(v, VOL, FADE_IN);
+    }).catch(function (e) {
+      if (v.muted || e.name !== 'NotAllowedError') return;
+      v.muted = true; safePlay(v);
+    });
+  }
+  function cardMount(c, m) {
+    setPoster(c._t, m.poster);
+    if (!m.video || lite || c._t._v || c._t._bad) return;
+    mountVideo(c._t, m.video, 'metadata');
+  }
+  /* sekali tap/klik: beri izin suara ke semua video kartu */
+  function unlockCards() {
+    if (!H.sound) return;
+    cardAudio = true;
+    cards.forEach(function (c) {
+      var v = c._t._v;
+      if (!v) return;
+      if (c === current) { if (v.muted) cardSound(v); return; }
+      if (v._ok || !v.paused) return;
+      v.muted = false; v.volume = 0;
+      var p = v.play();
+      if (p && p.then) p.then(function () { v._ok = true; if (c !== current) v.pause(); }).catch(function () {});
+    });
+  }
 
   function cardStop(c) {
     if (!c) return;
     c._on = false; c._t._want = false;
     c._t.classList.remove('live');
-    if (c._t._v) c._t._v.pause();
-    if (current === c) current = null;
+    var v = c._t._v;
+    if (v) {
+      if (v.muted) v.pause();
+      else fadeVol(v, 0, FADE_OUT, function () { v.pause(); });
+    }
+    if (current === c) {
+      current = null;
+      setTimeout(function () { if (!current && hero._on) heroPlay(); }, 60);
+    }
   }
   function cardStart(c) {
-    if (lite || c._t._bad) return;
+    if (lite || c._t._bad || modalOpen()) return;
     if (current && current !== c) cardStop(current);
     current = c; c._on = true; c._t._want = true;
-    if (c._t._v) { safePlay(c._t._v); return; }
+    heroPause(); /* hanya satu suara dalam satu waktu */
+    if (c._t._v) { cardSound(c._t._v); return; }
     prepare(c._it).then(function (m) {
-      setPoster(c._t, m.poster);
-      if (!m.video || c._t._v || c._t._bad || !c._on) return;
-      safePlay(mountVideo(c._t, m.video, 'auto'));
+      if (!c._on) return;
+      cardMount(c, m);
+      if (c._t._v) cardSound(c._t._v);
     });
   }
 
@@ -467,9 +575,51 @@ var EXCLUSIVE = [
     c.addEventListener('focus', function () { cardStart(c); });
     c.addEventListener('blur', function () { cardStop(c); });
 
+    /* efek premium: glow + hati melayang */
+    var aura = el('i', 'ex-aura'); aura.setAttribute('aria-hidden', 'true');
+    var love = el('div', 'ex-love'); love.setAttribute('aria-hidden', 'true');
+    for (var n = 0; n < 5; n++) {
+      var h2 = el('i'); h2.innerHTML = HEART;
+      h2.style.setProperty('--x', (8 + n * 20) + '%');
+      h2.style.setProperty('--s', (10 + (n * 5) % 9) + 'px');
+      h2.style.setProperty('--t', (4.5 + (n * 3) % 4) + 's');
+      h2.style.setProperty('--d', (-n * 1.3 - i * 0.7) + 's');
+      love.appendChild(h2);
+    }
+    t.appendChild(love);
+    c.appendChild(aura);
+
     grid.appendChild(c);
     cards.push(c);
   });
+
+  /* ---------- HP: tap cadangan kalau klik tertahan elemen / script lain ---------- */
+  var tap = null;
+  window.addEventListener('pointerdown', function (e) {
+    tap = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, t: Date.now() };
+  }, true);
+  window.addEventListener('pointerup', function (e) {
+    var d = tap; tap = null;
+    if (!d || modalOpen() || Date.now() - d.t > 600 || Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 12) return;
+    var stack = document.elementsFromPoint(e.clientX, e.clientY);
+    /* jangan tembus header / navigasi */
+    if (stack[0] && stack[0].closest('header,nav,.modal')) return;
+    for (var n = 0; n < stack.length; n++) {
+      var c = stack[n].closest('.ex-card');
+      if (c) {
+        setTimeout(function () { if (!modalOpen()) { cardStop(c); openItem(c._it); } }, 380);
+        return;
+      }
+    }
+  }, true);
+
+  /* animasi kartu hanya jalan saat terlihat */
+  if (hasIO) {
+    var fx = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { en.target.classList.toggle('idle', !en.isIntersecting); });
+    });
+    cards.forEach(function (c) { fx.observe(c); });
+  }
 
   /* ============================================================
      OBSERVER: siapkan video hero lebih awal, putar hanya yang terlihat
@@ -490,6 +640,7 @@ var EXCLUSIVE = [
         prepare(it).then(function (m) {
           setPoster(box, m.poster);
           if (isHero) heroBuild(); /* siapkan 2 video lebih awal */
+          else cardMount(en.target, m); /* siap lebih awal supaya bisa diberi izin suara */
         });
       });
     }, { rootMargin: '800px 0px' });
