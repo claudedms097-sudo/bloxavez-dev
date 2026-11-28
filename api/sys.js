@@ -19,7 +19,8 @@ const get = (url, opt) => fetch(url, Object.assign({ signal: AbortSignal.timeout
 async function faces(users, groups) {
   const ks = [...new Set([...users.map((i) => 'u:' + i), ...groups.map((i) => 'g:' + i)])].slice(0, 100);
   if (!ks.length) return {};
-  const c = (await redis([['HMGET', 'av', ...ks]]))[0].result || [], out = {}, miss = [];
+  let c = []; try { c = (await redis([['HMGET', 'av', ...ks]]))[0].result || []; } catch (e) {}
+  const out = {}, miss = [];
   ks.forEach((k, i) => (c[i] ? (out[k] = c[i]) : miss.push(k)));
   if (miss.length) {
     const U = miss.filter((k) => k[0] === 'u').map((k) => k.slice(2)), G = miss.filter((k) => k[0] === 'g').map((k) => k.slice(2));
@@ -30,7 +31,7 @@ async function faces(users, groups) {
     const w = [];
     (a.data || []).forEach((x) => { if (x.imageUrl && x.state === 'Completed') { out['u:' + x.targetId] = x.imageUrl; w.push('u:' + x.targetId, x.imageUrl); } });
     (b.data || []).forEach((x) => { if (x.imageUrl && x.state === 'Completed') { out['g:' + x.targetId] = x.imageUrl; w.push('g:' + x.targetId, x.imageUrl); } });
-    if (w.length) await redis([['HSET', 'av', ...w], ['EXPIRE', 'av', '604800']]);
+    if (w.length) { try { await redis([['HSET', 'av', ...w], ['EXPIRE', 'av', '604800']]); } catch (e) {} }
   }
   return out;
 }
@@ -53,7 +54,7 @@ async function enrich(unis) {
   const out = {};
   (g.data || []).forEach((x) => {
     const c = x.creator;
-    out[x.id] = { name: x.name, owner: c ? { id: c.id, name: c.name, type: c.type, img: fc[(c.type === 'Group' ? 'g:' : 'u:') + c.id] || '' } : null,
+    out[x.id] = { pid: x.rootPlaceId, name: x.name, owner: c ? { id: c.id, name: c.name, type: c.type, img: fc[(c.type === 'Group' ? 'g:' : 'u:') + c.id] || '' } : null,
       playing: x.playing, visits: x.visits, fav: x.favoritedCount, max: x.maxPlayers, created: x.created, updated: x.updated, icon: icon[x.id] || '', cover: cover[x.id] || '' };
   });
   return out;
@@ -191,6 +192,18 @@ async function admin(req, res) {
   res.status(400).json({ ok: false });
 }
 
+// data contoh dengan gambar asli Roblox (game populer + akun publik), hanya untuk preview dashboard
+async function demoData(res) {
+  const info = await enrich([383310974, 1685831367, 994732206, 703124385, 245662005, 66654135, 3317771874, 5750914919]);
+  const maps = Object.keys(info).map((k) => { const r = info[k]; return { uni: Number(k), id: r.pid, name: r.name, owner: r.owner || { id: 0, name: '', type: 'User', img: '' }, icon: r.icon, cover: r.cover,
+    rbx: { playing: r.playing, visits: r.visits, fav: r.fav, max: r.max, created: r.created, updated: r.updated } }; }).filter((m) => m.id);
+  const cand = [...new Set([...maps.filter((m) => m.owner.type === 'User' && m.owner.id).map((m) => m.owner.id), 1, 156, 261, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20])].slice(0, 40);
+  const us = await get('https://users.roblox.com/v1/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userIds: cand, excludeBannedUsers: true }) });
+  const fc = await faces((us.data || []).map((u) => u.id), []);
+  const players = (us.data || []).filter((u) => fc['u:' + u.id]).map((u) => ({ id: u.id, n: u.name, img: fc['u:' + u.id] }));
+  res.json({ ok: true, maps, players });
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
@@ -198,6 +211,7 @@ module.exports = async (req, res) => {
     const u = L.user(req);
     if (!u) return res.status(401).json({ ok: false });
     if (!L.isOwner(u)) return res.status(403).json({ ok: false });
+    if (req.method === 'GET' && req.query && req.query.a === 'demo') return await demoData(res);
     if (req.method === 'GET') return await overview(res);
     if (req.method === 'POST') return await admin(req, res);
     res.status(405).json({ ok: false });
