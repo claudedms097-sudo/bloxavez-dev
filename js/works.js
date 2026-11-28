@@ -1,4 +1,4 @@
-const WORKS = [
+var WORKS = [
   { title: '[ADVANCED] FISHING SYSTEM V1', cat: 'Minigame', year: 2026, sold: 38,
     desc: 'Sistem memancing lengkap: casting dengan power bar, minigame, auto fishing, rod shop, buff luck lintas server, panel admin, dan penyimpanan data permanen.',
     thumb: 'Fishingv1Thumb.png', preview: '',
