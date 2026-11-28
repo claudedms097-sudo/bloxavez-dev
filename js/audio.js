@@ -10,6 +10,8 @@
     ['echo', 'Echo', 0, 100, 1, 0, '%'],
     ['volume', 'Volume', 0, 200, 1, 100, '%']
   ];
+  /* isi slider mengikuti knob: --f = posisi 0..1 */
+  function paint(r) { r.style.setProperty('--f', ((r.value - r.min) / (r.max - r.min)).toFixed(4)); }
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
 
   function impulse(ctx) {
@@ -76,9 +78,9 @@
     row.append(play, reset);
     var grid = el('div', 'fx'), outs = {};
     FX.forEach(function (f) {
-      var w = el('div'), l = el('label', '', f[1]), v = el('b', '', f[5] + f[6]), r = el('input'); r.type = 'range'; r.min = f[2]; r.max = f[3]; r.step = f[4]; r.value = f[5];
+      var w = el('div'), l = el('label', '', f[1]), v = el('b', '', f[5] + f[6]), r = el('input'); r.type = 'range'; r.min = f[2]; r.max = f[3]; r.step = f[4]; r.value = f[5]; paint(r);
       l.appendChild(v); outs[f[0]] = [r, v, f];
-      r.oninput = function () { P[f[0]] = +r.value; v.textContent = r.value + f[6]; if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (cur) cur.set(P, true); }); };
+      r.oninput = function () { paint(r); P[f[0]] = +r.value; v.textContent = r.value + f[6]; if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (cur) cur.set(P, true); }); };
       w.append(l, r); grid.appendChild(w);
     });
     var fmt = el('select'); [['wav', 'WAV 16-bit'], ['mp3-128', 'MP3 128 kbps'], ['mp3-192', 'MP3 192 kbps'], ['mp3-320', 'MP3 320 kbps']].forEach(function (o) { var x = el('option', '', o[1]); x.value = o[0]; fmt.appendChild(x); });
