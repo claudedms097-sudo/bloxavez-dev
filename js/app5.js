@@ -14,8 +14,10 @@
     A.requireLogin(function () { A.go('order'); });
   }, true);
 
-  var IC = { home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', order: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4', audio: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', back: 'M15 18l-6-6 6-6', out: 'M9 4H5v16h4M16 8l4 4-4 4M20 12H9' };
-  var TABS = [['home', 'Ringkasan', 'home'], ['order', 'Order dan progress', 'order'], ['audio', 'Audio tools', 'audio'], ['profil', 'Profil', 'user']];
+  var IC = { home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', order: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4', audio: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4-6', back: 'M15 18l-6-6 6-6', out: 'M9 4H5v16h4M16 8l4 4-4 4M20 12H9' };
+  var TABS_BASE = [['home', 'Ringkasan', 'home'], ['order', 'Order dan progress', 'order'], ['audio', 'Audio tools', 'audio'], ['profil', 'Profil', 'user']];
+  /* tab "Data pembeli" hanya untuk owner */
+  function tabs() { return prof && prof.owner ? TABS_BASE.slice(0, 3).concat([['buyers', 'Data pembeli', 'users']], TABS_BASE.slice(3)) : TABS_BASE; }
   var root = el('div', 'app5'), side = el('aside', 'a5side'), main = el('main', 'a5main'), tab = 'home', pushed = false, prof = null;
   root.setAttribute('aria-label', 'Dashboard'); root.append(side, main); document.body.appendChild(root);
 
@@ -30,7 +32,7 @@
       tab = t || 'home'; root.classList.add('on'); document.body.classList.add('in-app'); document.body.style.overflow = 'hidden';
       if (location.hash !== '#dashboard') { history.pushState(null, '', '#dashboard'); pushed = true; }
       requestAnimationFrame(function () { mark(true); }); main.replaceChildren(el('p', 'sub', 'Memuat…'));
-      profApi().then(function (j) { if (j.ok) prof = j; paintMe(); mark(); show(); });
+      profApi().then(function (j) { if (j.ok) prof = j; if (tab === 'buyers' && !(prof && prof.owner)) tab = 'home'; buildSide(); paintMe(); mark(true); show(); });
     });
   }
   function close() {
@@ -44,7 +46,8 @@
   function buildSide() {
     side.replaceChildren(slide);
     var h = el('h5'), im = el('img'); im.src = 'favicon.svg'; im.alt = ''; h.append(im, document.createTextNode('BLOXAVEZ DEV')); side.appendChild(h);
-    TABS.forEach(function (t) {
+    btns = {};
+    tabs().forEach(function (t) {
       var b = el('button', 'it'); b.append(svg(IC[t[2]]), document.createTextNode(t[1]));
       b.onclick = function () { if (tab === t[0]) return; tab = t[0]; mark(); show(); }; btns[t[0]] = b; side.appendChild(b);
     });
@@ -84,6 +87,46 @@
       j.items.slice(0, limit || 99).forEach(function (o) { into.appendChild(A.card(o, j.owner)); });
     });
   }
+  /* ---------- admin: data pembeli untuk leaderboard ---------- */
+  function buyersPanel() {
+    var fm = el('div', 'pn'), ls = el('div', 'pn'), msg = el('div', 'msg');
+    function field(label, type, ph, max) { var w = el('label', '', label), i = el('input'); i.type = type; i.placeholder = ph || ''; if (max) i.maxLength = max; if (type === 'number') { i.min = 0; i.inputMode = 'numeric'; } w.appendChild(i); return [w, i]; }
+    var fn = field('Nama pembeli', 'text', 'contoh: Rizky', 40), fc = field('Jumlah pembelian', 'number', '0'), fa = field('Total belanja (Rp, boleh kosong)', 'number', '0'), ft = field('Catatan (boleh kosong)', 'text', 'contoh: Fishing System', 80);
+    var grid = el('div', 'bform'); [fn, fc, fa, ft].forEach(function (f) { grid.appendChild(f[0]); });
+    var save = el('button', 'btn', 'Simpan pembeli'), clr = el('button', 'btn ghost', 'Kosongkan'), row = el('div', 'brow'); save.type = clr.type = 'button'; row.append(save, clr);
+    fm.append(el('h4', '', 'Tambah atau ubah pembeli'), el('p', 'sub', 'Tampil di Leaderboard Top Buyer. Nama yang sama otomatis diperbarui, jadi cukup ketik ulang untuk mengubah.'), grid, row, msg);
+    function reset() { fn[1].value = fc[1].value = fa[1].value = ft[1].value = ''; }
+    clr.onclick = function () { reset(); msg.textContent = ''; };
+    function paintList(items) {
+      ls.replaceChildren(el('h4', '', 'Daftar pembeli (' + items.length + ')'));
+      if (!items.length) { ls.appendChild(el('p', 'sub', 'Belum ada data. Tambahkan pembeli pertama di atas.')); return; }
+      items.forEach(function (r, i) {
+        var it = el('div', 'brow-i'), tx = el('div', 'tx'), ed = el('button', 'btn ghost', 'Ubah'), dl = el('button', 'btn ghost', 'Hapus');
+        ed.type = dl.type = 'button';
+        tx.append(el('b', '', (i + 1) + '. ' + r.name), el('small', '', [r.count + ' pembelian', r.amount ? rp(r.amount) : '', r.note].filter(Boolean).join(' · ')));
+        ed.onclick = function () { fn[1].value = r.name; fc[1].value = r.count; fa[1].value = r.amount || ''; ft[1].value = r.note || ''; fm.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+        dl.onclick = function () {
+          if (dl.dataset.sure !== '1') { dl.dataset.sure = '1'; dl.textContent = 'Yakin?'; setTimeout(function () { dl.dataset.sure = ''; dl.textContent = 'Hapus'; }, 2500); return; }
+          dl.disabled = true; A.api('/api/buyers', { body: { action: 'delete', name: r.name } }).then(function (j) { if (j.ok) refresh(); else { dl.disabled = false; msg.textContent = 'Gagal menghapus.'; } });
+        };
+        it.append(tx, ed, dl); ls.appendChild(it);
+      });
+    }
+    function refresh() { dispatchEvent(new Event('bx:buyers')); A.api('/api/buyers?fresh=1').then(function (j) { paintList(j.ok ? j.items : []); }); }
+    save.onclick = function () {
+      if (!fn[1].value.trim()) { msg.textContent = 'Nama pembeli wajib diisi.'; return; }
+      save.disabled = true; msg.textContent = 'Menyimpan…';
+      A.api('/api/buyers', { body: { action: 'save', name: fn[1].value, count: fc[1].value, amount: fa[1].value, note: ft[1].value } }).then(function (j) {
+        save.disabled = false;
+        if (!j.ok) { msg.textContent = j.error || 'Gagal menyimpan (kode ' + j._s + ').'; return; }
+        msg.textContent = 'Tersimpan: ' + j.item.name; reset(); refresh();
+      }).catch(function () { save.disabled = false; msg.textContent = 'Koneksi gagal.'; });
+    };
+    main.append(el('h2', '', 'Data pembeli'), el('p', 'sub', 'Kelola daftar Top Buyer yang tampil di halaman Leaderboard.'), fm, ls);
+    ls.appendChild(el('p', 'sub', 'Memuat…')); refresh();
+  }
+  function rp(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
+
   function show() {
     main.replaceChildren(); main.scrollTop = 0;
     if (tab === 'home') {
@@ -97,6 +140,8 @@
     } else if (tab === 'order') {
       var p2 = el('div', 'pn'); p2.appendChild(el('h4', '', prof.owner ? 'Semua order (owner)' : 'Order saya'));
       main.append(el('h2', '', 'Order dan progress'), el('p', 'sub', 'Pantau tiap order sampai selesai.'), p2); orders(p2);
+    } else if (tab === 'buyers' && prof.owner) {
+      buyersPanel();
     } else if (tab === 'audio') {
       var host = el('div', 'dlg'); main.append(el('h2', '', 'Audio tools'), el('p', 'sub', 'Diproses di perangkatmu, file tidak diunggah.'), host);
       if (window.openAudio) window.openAudio(host);
