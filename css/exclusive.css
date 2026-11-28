@@ -257,11 +257,16 @@
 .rm-gate{--wo:var(--orange,#ff6a13);--wo2:var(--orange-2,#ff9a4d);position:fixed;inset:0;z-index:99999;display:flex;overflow:auto;padding:20px;
   background:radial-gradient(70% 55% at 50% 45%,#2a1100,#050505 100%);transition:opacity .6s}
 .rm-gate.off{opacity:0;pointer-events:none}
-.wc-card{position:relative;z-index:1;margin:auto;width:min(400px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;
-  padding:32px 26px 24px;text-align:center;border-radius:28px;color:#fff;
-  background:linear-gradient(145deg,rgba(255,106,19,.12),rgba(14,14,16,.92) 45%);border:1px solid rgba(255,138,51,.35);
-  box-shadow:0 0 60px rgba(255,106,19,.2),inset 0 1px 0 rgba(255,255,255,.14);animation:wcIn .9s var(--ease) both}
-.wc-card img{width:62px;height:62px;filter:drop-shadow(0 0 18px rgba(255,106,19,.7))}
+.wc-card{position:relative;z-index:1;color:#fff;
+  background:linear-gradient(145deg,rgba(255,106,19,.12),rgba(14,14,16,.94) 45%);border:1px solid rgba(255,138,51,.35);
+  box-shadow:0 0 60px rgba(255,106,19,.2),inset 0 1px 0 rgba(255,255,255,.14)}
+.wc-side,.wc-body{display:flex;flex-direction:column;align-items:center;gap:12px}
+/* logo bulat */
+.wc-logo{display:block;flex:none;width:var(--logo);height:var(--logo);padding:3px;border-radius:50%;
+  background:linear-gradient(140deg,var(--wo2),var(--wo) 55%,#3a1600);box-shadow:0 0 30px rgba(255,106,19,.55)}
+.wc-logo img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#0b0b0d}
+.wc-side strong{font:800 1rem/1.2 var(--disp);letter-spacing:.12em}
+.wc-side em{font:500 .78rem/1 var(--disp);font-style:normal;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 .wc-time{font:600 .72rem/1 var(--disp);letter-spacing:.2em;text-transform:uppercase;color:var(--wo2)}
 .wc-card h2{margin:0;font:800 clamp(1.8rem,7vw,2.4rem)/1.1 var(--disp);letter-spacing:-.03em;overflow-wrap:anywhere}
 .wc-card h2 b{display:block;color:var(--wo)}
@@ -280,7 +285,30 @@
   background:var(--wo2);box-shadow:0 0 12px 2px var(--wo);animation:wcUp var(--t) linear var(--d) infinite}
 @keyframes wcIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes wcUp{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-105vh);opacity:0}}
-@media (prefers-reduced-motion:reduce){.wc-card{animation:none}.wc-spark{display:none}}
+
+/* HP: panel dari bawah, logo besar di atasnya */
+@media (max-width:719px){
+  .rm-gate{flex-direction:column;padding:0}
+  .wc-card{--logo:104px;flex:1 0 auto;display:flex;flex-direction:column;width:100%;background:none;border:0;box-shadow:none}
+  .wc-side{flex:1 0 auto;justify-content:center;padding:28px 20px;animation:wcIn .9s var(--ease) both}
+  .wc-body{padding:26px 22px calc(18px + env(safe-area-inset-bottom));border-radius:32px 32px 0 0;text-align:center;
+    background:linear-gradient(180deg,#1c1008,#0b0b0d 55%);border-top:1px solid rgba(255,138,51,.45);
+    box-shadow:0 -14px 50px rgba(255,106,19,.18);animation:wcSheet .8s var(--ease) .15s both}
+}
+/* iPad & laptop: kartu lebar dua kolom */
+@media (min-width:720px){
+  .rm-gate{padding:32px}
+  .wc-card{--logo:clamp(150px,16vw,190px);margin:auto;display:grid;grid-template-columns:5fr 7fr;width:min(880px,100%);
+    border-radius:32px;overflow:hidden;animation:wcIn .9s var(--ease) both}
+  .wc-side{justify-content:center;padding:48px 28px;gap:16px;border-right:1px solid rgba(255,138,51,.25);
+    background:radial-gradient(70% 55% at 50% 42%,rgba(255,106,19,.28),transparent 100%)}
+  .wc-body{align-items:flex-start;justify-content:center;gap:14px;padding:48px clamp(30px,4vw,52px);text-align:left}
+  .wc-body h2{font-size:clamp(2.4rem,4.4vw,3.2rem)}
+  .wc-body input{text-align:left}
+  .wc-card .wc-body button{width:100%}
+}
+@keyframes wcSheet{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.wc-card,.wc-side,.wc-body{animation:none!important}.wc-spark{display:none}}
 
 /* ============================================================
    JENDELA DETAIL EXCLUSIVE
