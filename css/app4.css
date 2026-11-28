@@ -42,8 +42,8 @@
 .wheel circle{fill:none;stroke-width:16;stroke-linecap:round;transition:stroke-dasharray 1s var(--ease)}
 .wheel .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .wheel .c b{font:700 34px var(--body)}.wheel .c span{font-size:12px;color:var(--ink-3)}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}
-.stats div{padding:14px;border-radius:var(--r-md);background:var(--glass);border:1px solid var(--glass-edge-dim)}
-.stats b{display:block;font:700 26px var(--body)}.stats span{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
-.stats i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dstats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}
+.dstats div{padding:14px;border-radius:var(--r-md);background:var(--glass);border:1px solid var(--glass-edge-dim)}
+.dstats b{display:block;font:700 26px var(--body)}.dstats span{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.dstats i{width:9px;height:9px;border-radius:50%;display:inline-block}
 @media(prefers-reduced-motion:reduce){.wheel circle,header .bar{transition:none}}
