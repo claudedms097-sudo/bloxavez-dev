@@ -17,15 +17,15 @@ var EXCLUSIVE = [
 
   { key: 'perfect', title: 'TREND PERFECT CINEMATIC', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Perfect dengan transisi kamera yang halus dan pewarnaan sinematik.',
-    drive: '1x-dFKdyxedjV9x_XzCwihDetoUOWobol', file: '', video: '', thumb: '' },
+    drive: '1x-dFKdyxedjV9x_XzCwihDetoUOWobol', file: '', video: '', thumb: 'perfect.png' },
 
   { key: 'dunia', title: 'TREND DUNIA YANG NANTI', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Dunia Yang Nanti dengan suasana tenang dan pengambilan gambar yang emosional.',
-    drive: '1NZHlPV1iExIUQ7B4wm_r6ugS7ix3IF8H', file: '', video: '', thumb: '' },
+    drive: '1NZHlPV1iExIUQ7B4wm_r6ugS7ix3IF8H', file: '', video: '', thumb: 'duniayangnanti.png' },
 
   { key: 'debu', title: 'TREND BUTIRAN DEBU', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Butiran Debu dengan nuansa hangat dan sentuhan cahaya yang lembut.',
-    drive: '1L_FveLXF_Wt-YypEmd6u6TeJfnZW7VRD', file: '', video: '', thumb: '' }
+    drive: '1L_FveLXF_Wt-YypEmd6u6TeJfnZW7VRD', file: '', video: '', thumb: 'butirandebu.png' }
 ];
 
 (function () {
@@ -122,17 +122,33 @@ var EXCLUSIVE = [
       }
       return '';
     }
+    var FILES = ['AvezGlightThumb.png', 'BalapKarungThumb.png', 'CinematicDirectorThumb.png', 'Fishingv1Thumb.png',
+      'GlobalannounceThumb.png', 'Miningv1Thumb.png', 'Mosckitv1Thumb.png', 'NotesboardThumb.png',
+      'PetSystemThumbnile.png', 'SimpleBarThumb.png', 'SimplebarvThumb.png', 'TrenddanceThumb.png'];
+    function norm(x) { return String(x).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+    /* cocokkan judul project dengan nama file: minimal 6 huruf awal sama */
+    function guessPic(title) {
+      var t = norm(title), best = '', score = 5;
+      FILES.forEach(function (f) {
+        var n = norm(f.replace(/(thumbnile|thumbnail|thumb)?\.png$/i, '')), k = 0;
+        while (k < n.length && n[k] === t[k]) k++;
+        if (k > score) { score = k; best = f; }
+      });
+      return best;
+    }
     function fillPics() {
       [].forEach.call(grid.children, function (c) {
         var t = c.firstChild;
         if (t.querySelector('img')) return;
-        var src = c._thumb || cardPic(c._i);
-        if (!src || (t._bad && t._bad[src])) return;
+        var src = [c._thumb, cardPic(c._i), guessPic(W[c._i].title)].filter(function (u) {
+          return u && !(t._bad && t._bad[u]);
+        })[0];
+        if (!src) return;
         var im = document.createElement('img');
         im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
         im.onerror = function () {
           (t._bad = t._bad || {})[src] = true;
-          c._thumb = ''; im.remove(); fillPics();
+          im.remove(); fillPics();
         };
         im.src = src;
         t.insertBefore(im, t.firstChild);
@@ -241,7 +257,7 @@ var EXCLUSIVE = [
     if (!src || box._poster) return;
     var im = document.createElement('img');
     var srcs = picList(src), n = 0;
-    im.className = 'ex-pic'; im.alt = ''; im.decoding = 'async';
+    im.className = 'ex-pic ok'; im.alt = ''; im.decoding = 'async';
     im.referrerPolicy = 'no-referrer';
     im.onload = function () { im.classList.add('ok'); };
     im.onerror = function () {
@@ -324,7 +340,7 @@ var EXCLUSIVE = [
   drawBtn();
   if (lite) sndBtn.hidden = true; // video tidak diputar di mode hemat
 
-  function modalOpen() { var m = $('#modal'); return !!m && m.classList.contains('on'); }
+  function modalOpen() { var m = $('#modal'); return !!document.querySelector('.ex-view') || (!!m && m.classList.contains('on')); }
   function setGain(i, x) { if (H.g) H.g[i].gain.value = x; }
   function ramp(to, dur) {
     if (!H.master) return;
@@ -603,7 +619,7 @@ var EXCLUSIVE = [
     if (!d || modalOpen() || Date.now() - d.t > 600 || Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 12) return;
     var stack = document.elementsFromPoint(e.clientX, e.clientY);
     /* jangan tembus header / navigasi */
-    if (stack[0] && stack[0].closest('header,nav,.modal,.rm-gate')) return;
+    if (stack[0] && stack[0].closest('header,nav,.modal,.rm-gate,.ex-view')) return;
     for (var n = 0; n < stack.length; n++) {
       var c = stack[n].closest('.ex-card');
       if (c) {
@@ -672,81 +688,86 @@ var EXCLUSIVE = [
   });
 
   /* ============================================================
-     DETAIL (memakai modal yang sama dengan project lain)
+     DETAIL EXCLUSIVE (jendela sendiri, tidak bergantung script lain)
      ============================================================ */
-  var modal = $('#modal'), mIn = $('#modalIn');
+  var view = null, oldFlow = '', lastFocus = null;
+
+  function closeItem() {
+    if (!view) return;
+    view.remove(); view = null;
+    document.body.style.overflow = oldFlow;
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    if (hero._on) heroPlay();
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeItem(); });
 
   function openItem(it) {
-    if (!modal || !mIn) return;
-    mIn.replaceChildren();
-    delete modal.dataset.workIndex; /* bukan project dijual: tanpa tombol beli */
-    var wrap = el('div', 'ex-in' + (it === feat ? ' rm-theme' : ''));
-    var h = el('h3', '', it.title);
-    var meta = el('div', 'meta', it.cat + ', ' + it.year);
-    var p = el('p', '', it.desc);
+    if (view) return;
+    lastFocus = document.activeElement;
+    view = el('div', 'ex-view');
+    view.setAttribute('role', 'dialog');
+    view.setAttribute('aria-modal', 'true');
+    view.setAttribute('aria-label', it.title);
+    var sheet = el('div', 'ex-sheet'), wrap = el('div', 'ex-in' + (it === feat ? ' rm-theme' : ''));
+    var cl = el('button', 'ex-x', '\u2715');
+    cl.type = 'button'; cl.setAttribute('aria-label', 'Tutup');
+    cl.addEventListener('click', closeItem);
     var note = el('div', 'ex-note');
     note.innerHTML = LOCK;
     var tx = el('span');
     tx.append(el('b', '', 'System exclusive, tidak dijual. '),
       'Hanya ditampilkan sebagai showcase dan tidak tersedia untuk dibeli.');
     note.appendChild(tx);
-    wrap.append(badge(), h, meta, p, note);
-    mIn.appendChild(wrap);
+    var holder = el('div', 'ex-show');
+    wrap.append(badge(), el('h3', '', it.title), el('div', 'meta', it.cat + ', ' + it.year), holder, el('p', '', it.desc), note);
+    sheet.append(cl, wrap);
+    view.appendChild(sheet);
+    view.addEventListener('click', function (e) { if (e.target === view) closeItem(); });
 
-    modal.classList.add('on');
-    modal.setAttribute('aria-hidden', 'false');
-    mIn.scrollTop = 0;
+    oldFlow = document.body.style.overflow;
+    document.body.appendChild(view);
     document.body.style.overflow = 'hidden';
-    var cl = $('#close'); if (cl) cl.focus({ preventScroll: true });
-
-    setTimeout(function () {
-      if (!modal.classList.contains('on') || !wrap.isConnected) return;
-      showcase(wrap, it);
-    }, 120);
+    cardStop(current); heroPause();
+    cl.focus({ preventScroll: true });
+    showcase(holder, it);
   }
 
-  function showcase(wrap, it) {
-    var holder = el('div', 'ex-show');
-    holder.appendChild(el('div', 'note', 'Memuat showcase...'));
-    wrap.appendChild(holder);
-    function fallback() {
-      holder.replaceChildren();
-      var n = el('div', 'note');
-      n.append('Showcase tidak dapat dimuat. ');
-      var a = el('a', '', 'Buka folder di Google Drive');
+  function showcase(holder, it) {
+    function media(node) {
+      var box = el('div', 'm'); box.appendChild(node); holder.appendChild(box);
+    }
+    function picture() {
+      if (!it.thumb) return;
+      var im = document.createElement('img'); im.alt = it.title; im.src = it.thumb; media(im);
+    }
+    function link() {
+      if (!it.drive) return;
+      var a = el('a', 'ex-link', 'Buka video di Google Drive');
       a.href = 'https://drive.google.com/drive/folders/' + it.drive;
       a.target = '_blank'; a.rel = 'noopener noreferrer';
-      n.appendChild(a); holder.appendChild(n);
+      holder.appendChild(a);
     }
+    if (it.video) {
+      var v = document.createElement('video');
+      v.controls = true; v.playsInline = true; v.setAttribute('playsinline', '');
+      v.loop = true; v.src = it.video; if (it.thumb) v.poster = it.thumb;
+      media(v); safePlay(v);
+      return;
+    }
+    picture(); /* gambar tampil dulu */
     listDrive(it.drive).then(function (files) {
-      if (!modal.classList.contains('on') || !holder.isConnected) return;
-      if (!files.length) { fallback(); return; }
+      if (!holder.isConnected) return;
+      var vids = files.filter(function (f) { return /^video\//.test(f.mimeType); });
+      if (!vids.length) { link(); return; }
       holder.replaceChildren();
-      files.forEach(function (f) {
-        var box = el('div', 'm');
-        var isVid = /^video\//.test(f.mimeType);
-        var im = document.createElement('img');
-        im.src = thumbUrl(f.id, 1200); im.alt = f.name; im.loading = 'lazy'; im.decoding = 'async';
-        im.referrerPolicy = 'no-referrer';
-        box.appendChild(im);
-        if (isVid) {
-          var pl = el('button', 'ex-play');
-          pl.type = 'button';
-          pl.setAttribute('aria-label', 'Putar video ' + f.name);
-          pl.innerHTML = '<span class="ex-play-i"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z"/></svg></span><span>Putar video</span>';
-          pl.addEventListener('click', function () {
-            if (box.querySelector('iframe')) return;
-            var fr = document.createElement('iframe');
-            fr.src = 'https://drive.google.com/file/d/' + f.id + '/preview';
-            fr.allow = 'autoplay; fullscreen; picture-in-picture';
-            fr.allowFullscreen = true; fr.title = f.name;
-            fr.referrerPolicy = 'strict-origin-when-cross-origin';
-            box.replaceChildren(fr);
-          });
-          box.appendChild(pl);
-        }
-        holder.appendChild(box);
+      vids.forEach(function (f) {
+        var fr = document.createElement('iframe');
+        fr.src = 'https://drive.google.com/file/d/' + f.id + '/preview';
+        fr.allow = 'autoplay; fullscreen; picture-in-picture';
+        fr.allowFullscreen = true; fr.title = f.name;
+        media(fr);
       });
+      link();
     });
   }
 })();
@@ -772,19 +793,19 @@ var EXCLUSIVE = [
   var hati = '';
   for (var i = 0; i < 12; i++) {
     hati += '<i style="--x:' + ((i * 37) % 96 + 2) + '%;--s:' + (10 + (i * 7) % 14) + 'px;--t:' +
-      (6 + (i * 3) % 6) + 's;--d:' + (-i * 0.9) + 's">&#9829;</i>';
+      (6 + (i * 3) % 6) + 's;--d:' + (-i * 0.9) + 's"></i>';
   }
   gate.innerHTML =
-    '<div class="wc-love" aria-hidden="true">' + hati + '</div>' +
+    '<div class="wc-spark" aria-hidden="true">' + hati + '</div>' +
     '<form class="wc-card" novalidate>' +
       '<img src="favicon.svg" alt="">' +
       '<span class="wc-time"></span>' +
       '<h2 id="wcTitle">Welcome, <b></b></h2>' +
       '<p>Selamat datang di BLOXAVEZ DEV. Lihat sistem, UI, dan cinematic Roblox pilihan.</p>' +
       '<input maxlength="20" placeholder="Nama kamu (opsional)" aria-label="Nama kamu" autocomplete="nickname">' +
-      '<button type="submit" class="wc-main">Explore &#9829;</button>' +
+      '<button type="submit" class="wc-main">Explore &rarr;</button>' +
       '<button type="button" class="wc-alt">Langsung order</button>' +
-      '<small>Nyalakan volume untuk pengalaman terbaik</small>' +
+      '<small>Nyalakan volume untuk pengalaman terbaik &middot; v5</small>' +
     '</form>';
 
   var form = gate.querySelector('form'), input = gate.querySelector('input'),
