@@ -1,14 +1,14 @@
 /* app5.css: halaman dashboard dengan sidebar glass */
-.app5{position:fixed;inset:0;z-index:70;display:none;gap:14px;padding:14px;background:radial-gradient(60vmax 50vmax at 0% 0%,rgba(255,106,19,.22),transparent 60%),radial-gradient(50vmax 40vmax at 100% 100%,rgba(138,43,226,.2),transparent 60%),#07070a;color:var(--ink)}
-.app5.on{display:flex}
-.a5side{width:264px;flex:none;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:30px;background:rgba(255,255,255,.07);backdrop-filter:var(--blur-strong);-webkit-backdrop-filter:var(--blur-strong);border:1px solid var(--glass-edge-dim);box-shadow:inset 0 1px 0 var(--glass-edge),0 24px 60px rgba(0,0,0,.4);overflow:auto}
+.app5{position:fixed;inset:0;z-index:70;display:flex;visibility:hidden;opacity:0;pointer-events:none;transform:scale(.985);transition:opacity .35s var(--ease),transform .5s var(--spring),visibility 0s linear .5s;gap:14px;padding:14px;background:radial-gradient(60vmax 50vmax at 0% 0%,rgba(255,106,19,.22),transparent 60%),radial-gradient(50vmax 40vmax at 100% 100%,rgba(138,43,226,.2),transparent 60%),#07070a;color:var(--ink)}
+.app5.on{visibility:visible;opacity:1;pointer-events:auto;transform:none;transition-delay:0s}
+.a5side{width:264px;flex:none;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid var(--glass-edge-dim);box-shadow:inset 0 1px 0 var(--glass-edge),0 24px 60px rgba(0,0,0,.4);overflow:auto;position:relative}
 .a5side h5{display:flex;align-items:center;gap:10px;margin:4px 6px 14px;font:700 15px var(--body);letter-spacing:.04em}
 .a5side h5 img{width:34px;height:34px;border-radius:50%}
 .a5side .it{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:18px;cursor:pointer;color:var(--ink-2);font:500 15px var(--body);transition:background .25s var(--ease),color .25s}
 .a5side .it svg,.a5side .it+svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.a5side .it:hover{background:var(--glass-hi);color:var(--ink)}
+.a5side .it:hover{color:var(--ink)}
 .a5side .it:focus-visible{outline:2px solid var(--orange)}
-.a5side .it.on{background:rgba(255,255,255,.92);color:#16161a;box-shadow:0 6px 24px rgba(255,255,255,.12)}
+.a5side .it.on,.a5side .it.on:hover{color:#16161a}
 .a5side .sp{flex:1;min-height:12px}
 .a5side .me{display:flex;align-items:center;gap:10px;padding:10px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-edge-dim);margin-top:6px}
 .a5side .me .av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--glass-hi);display:grid;place-items:center;font-weight:700;color:var(--orange-2);overflow:hidden;flex:none}
@@ -31,3 +31,38 @@
   .a5side h5,.a5side .sp,.a5side .me{display:none}
   .a5side .it{padding:0 12px;white-space:nowrap;min-height:42px}
 }
+
+.a5side .it{position:relative;z-index:1}
+.slide{position:absolute;left:0;top:0;width:0;height:0;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 8px 26px rgba(255,255,255,.14);z-index:0;pointer-events:none;will-change:transform;transition:transform .5s var(--spring),width .35s var(--ease),height .35s var(--ease),opacity .25s}
+.a5side{opacity:0;transform:translateX(-28px);transition:opacity .4s var(--ease) .08s,transform .6s var(--spring) .08s}
+.app5.on .a5side{opacity:1;transform:none}
+.a5main{opacity:0;transform:translateY(14px);transition:opacity .4s var(--ease) .18s,transform .6s var(--spring) .18s}
+.app5.on .a5main{opacity:1;transform:none}
+.a5main>*{animation:a5in .4s var(--ease) both}
+.a5main>:nth-child(2){animation-delay:.05s}.a5main>:nth-child(3){animation-delay:.1s}.a5main>:nth-child(4){animation-delay:.15s}
+@keyframes a5in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* audio tools: penuh satu layar */
+.a5main .dlg .box{width:100%;max-width:none;max-height:none;overflow:visible;transform:none;transition:none;min-height:calc(100dvh - 150px)}
+.a5main .wave{height:110px}
+@media(min-width:1000px){
+  .a5main .dlg .box{display:grid;grid-template-columns:minmax(320px,.85fr) minmax(0,1.4fr);column-gap:32px;align-content:start}
+  .a5main .dlg .box>:nth-child(1){display:none}
+  .a5main .dlg .box>:nth-child(2){grid-column:1;grid-row:1}
+  .a5main .dlg .box>:nth-child(3){grid-column:1;grid-row:2}
+  .a5main .dlg .box>:nth-child(4){grid-column:1;grid-row:3}
+  .a5main .dlg .box>:nth-child(5){grid-column:1;grid-row:4}
+  .a5main .dlg .box>:nth-child(7){grid-column:1;grid-row:5}
+  .a5main .dlg .box>:nth-child(8){grid-column:1;grid-row:6}
+  .a5main .dlg .box>:nth-child(9){grid-column:1;grid-row:7}
+  .a5main .dlg .box>:nth-child(10){grid-column:1;grid-row:8}
+  .a5main .dlg .box>:nth-child(6){grid-column:2;grid-row:1/span 8;align-content:space-evenly;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+}
+/* sidebar web: tampilan sama dengan dashboard */
+.side{top:14px;bottom:14px;left:14px;width:min(300px,calc(100vw - 28px));padding:16px;border-radius:30px;background:rgba(22,22,28,.78);box-shadow:inset 0 1px 0 var(--glass-edge),0 24px 60px rgba(0,0,0,.5)}
+.side h5{font:700 15px var(--body);letter-spacing:.04em;margin:4px 6px 14px;color:var(--ink)}
+.side button{position:relative;z-index:1;gap:12px;border-radius:18px;transition:color .25s}
+.side button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.side button:hover,.side button:focus-visible{background:none}
+.side button.hot{color:#16161a}
+.side .slide{opacity:0}
+@media(max-width:700px){header .logo{display:none}}
