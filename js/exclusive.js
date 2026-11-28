@@ -17,7 +17,7 @@ var EXCLUSIVE = [
 
   { key: 'perfect', title: 'TREND PERFECT CINEMATIC', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Perfect dengan transisi kamera yang halus dan pewarnaan sinematik.',
-    drive: '1x-dFKdyxedjV9x_XzCwihDetoUOWobol', file: '', video: '', thumb: 'perfect.png' },
+    drive: '1x-dFKdyxedjV9x_XzCwihDetoUOWobol', file: '', video: 'perfect.mov', thumb: 'perfect.png' },
 
   { key: 'dunia', title: 'TREND DUNIA YANG NANTI', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Dunia Yang Nanti dengan suasana tenang dan pengambilan gambar yang emosional.',
@@ -25,7 +25,7 @@ var EXCLUSIVE = [
 
   { key: 'debu', title: 'TREND BUTIRAN DEBU', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Butiran Debu dengan nuansa hangat dan sentuhan cahaya yang lembut.',
-    drive: '1L_FveLXF_Wt-YypEmd6u6TeJfnZW7VRD', file: '', video: '', thumb: 'butirandebu.png' }
+    drive: '1L_FveLXF_Wt-YypEmd6u6TeJfnZW7VRD', file: '', video: 'butirandebu.mp4', thumb: 'butirandebu.png' }
 ];
 
 (function () {
