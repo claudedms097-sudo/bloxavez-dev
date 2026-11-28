@@ -111,7 +111,7 @@
       ring('rgba(255,255,255,.1)', C, 0);
       if (tot) data.forEach(function (x) { if (!x[1]) return; var len = x[1] / tot * C; ring(x[2], Math.max(len - 6, 1), off); off += len; });
       var ct = el('div', 'c'); ct.append(el('b', '', String(tot)), el('span', '', 'aktivitas')); w.append(svg, ct);
-      var st = el('div', 'stats'); data.forEach(function (x) { var c = el('div'), s = el('span'), i = el('i'); i.style.background = x[2]; s.append(i, document.createTextNode(x[0])); c.append(el('b', '', String(x[1])), s); st.appendChild(c); });
+      var st = el('div', 'dstats'); data.forEach(function (x) { var c = el('div'), s = el('span'), i = el('i'); i.style.background = x[2]; s.append(i, document.createTextNode(x[0])); c.append(el('b', '', String(x[1])), s); st.appendChild(c); });
       var tc = el('div'); tc.append(el('b', '', String(o.total)), el('span', '', 'Total order')); st.appendChild(tc);
       var gr = el('div', 'dgrid'); gr.append(w, st); b.appendChild(gr);
       requestAnimationFrame(function () { requestAnimationFrame(function () { segs.forEach(function (s) { s[0].setAttribute('stroke-dasharray', s[1] + ' ' + (C - s[1])); }); }); });
