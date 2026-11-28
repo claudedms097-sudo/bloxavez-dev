@@ -15,6 +15,10 @@ var EXCLUSIVE = [
     desc: 'Cinematic bertema romansa: kamera lembut, warna hangat, dan momen yang terasa seperti adegan film.',
     drive: '1kgAZxOMVMn9hkSWl8P5AIdUwr5BkQkf9', file: '', video: 'romanceee.mp4', thumb: '' },
 
+ { key: 'sp', title: 'TREND SOMEBODY PLEASURE', cat: 'Cinematic', year: 2026,
+    desc: 'Cinematic bertema SOMEBODY PLEASURE dengan transisi kamera yang halus dan pewarnaan sinematik.',
+    drive: '', file: '', video: 'somebodypleasuree.mp4', thumb: 'somebodypleasure.png' },
+   
   { key: 'perfect', title: 'TREND PERFECT CINEMATIC', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Perfect dengan transisi kamera yang halus dan pewarnaan sinematik.',
     drive: '1x-dFKdyxedjV9x_XzCwihDetoUOWobol', file: '', video: 'perfect.mov', thumb: 'perfect.png' },
