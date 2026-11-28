@@ -3,6 +3,7 @@
 //   POST /api/buyers            hanya owner: { action:'save', name, count, amount, note } atau { action:'delete', name }
 const redis = require('./_redis');
 const L = require('./_lib');
+const SEED = require('./_buyersSeed');
 
 const KEY = 'buyers';
 const MAX_BUYERS = 500;
@@ -10,15 +11,18 @@ const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').r
 const num = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
 
 function parse(flat) {
-  const out = [];
+  // data awal dari _buyersSeed.js, lalu ditimpa data dari dashboard (Redis)
+  const map = new Map();
+  SEED.forEach(([name, count], i) => map.set(name.toLowerCase(), { name, count, amount: 0, note: '', at: 1e6 - i }));
   for (let i = 0; i < flat.length; i += 2) {
     try {
       const o = JSON.parse(flat[i + 1]);
-      out.push({ name: o.name, count: o.count || 0, amount: o.amount || 0, note: o.note || '', at: o.at || 0 });
+      if (o.hidden) map.delete(flat[i]);
+      else map.set(flat[i], { name: o.name, count: o.count || 0, amount: o.amount || 0, note: o.note || '', at: o.at || 0 });
     } catch (e) {}
   }
   // terbanyak belanja dulu; kalau nominal sama (atau kosong), urut jumlah pembelian
-  return out.sort((a, b) => (b.amount - a.amount) || (b.count - a.count) || (b.at - a.at));
+  return [...map.values()].sort((a, b) => (b.amount - a.amount) || (b.count - a.count) || (b.at - a.at));
 }
 
 module.exports = async (req, res) => {
@@ -42,7 +46,8 @@ module.exports = async (req, res) => {
     const field = name.toLowerCase();
 
     if (b.action === 'delete') {
-      await redis([['HDEL', KEY, field]]);
+      if (SEED.some((x) => x[0].toLowerCase() === field)) await redis([['HSET', KEY, field, JSON.stringify({ hidden: true })]]); // sembunyikan data awal
+      else await redis([['HDEL', KEY, field]]);
       return res.json({ ok: true });
     }
     if (b.action === 'save') {
