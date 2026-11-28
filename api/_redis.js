@@ -2,6 +2,7 @@ const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 
 module.exports = async function redis(cmds) {
+  if (!cmds.length) return [];   // <-- tambahkan ini
   if (!U || !T) throw new Error('redis belum dikonfigurasi');
   const r = await fetch(U + '/pipeline', {
     method: 'POST',
