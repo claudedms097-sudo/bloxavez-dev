@@ -34,7 +34,7 @@
 
   /* gerbang login untuk audio tools */
   var oa = window.openAudio;
-  window.openAudio = function () { A.requireLogin(function () { oa && oa(); }); };
+  window.openAudio = function (host) { A.requireLogin(function () { oa && oa(host); }); };
 
   /* tombol akun di header */
   var bar = $('header .bar'), acc = el('button', 'acc out'), avatar = '';
@@ -48,7 +48,7 @@
     if (avatar) { a = el('img', 'av'); a.src = avatar; a.alt = ''; } else a = el('span', 'av', m.username.charAt(0).toUpperCase());
     acc.append(a, el('span', '', m.username));
   }
-  acc.onclick = function () { A.me() ? dash() : A.authDlg(); };
+  acc.onclick = function () { A.me() ? window.bxDash() : A.authDlg(); };
   addEventListener('bx:auth', function () { avatar = ''; paintAcc(); if (A.me()) api().then(function (j) { if (j.ok) { avatar = j.avatar; paintAcc(); } }); });
   paintAcc();
 
@@ -63,7 +63,7 @@
       ['Order custom', 'Ceritakan kebutuhanmu. Data order tersimpan dan bisa dilihat lagi kapan saja.', 'Buat order', function () { A.requireLogin(function () { A.go('order'); }); }],
       ['Pantau progress', 'Lihat order sudah sampai mana, lengkap dengan persen dan catatan dari developer.', 'Cek progress', function () { A.requireLogin(A.showProgress); }],
       ['Audio tools', 'Ubah pitch, bass, treble, reverb, dan echo. Ekspor ke WAV atau MP3. Diproses di perangkatmu.', 'Buka tools', function () { window.openAudio(); }],
-      ['Dashboard dan profil', 'Foto profil, grafik aktivitas, jumlah audio yang kamu olah, dan order-mu.', 'Buka dashboard', function () { A.requireLogin(dash); }]
+      ['Dashboard dan profil', 'Foto profil, grafik aktivitas, jumlah audio yang kamu olah, dan order-mu.', 'Buka dashboard', function () { window.bxDash(); }]
     ].forEach(function (f, i) {
       var c = el('div', 'glass'), b = el('button', 'btn ghost', f[2]);
       c.append(el('span', 'n', String(i + 1)), el('h4', '', f[0]), el('p', '', f[1]), b); b.onclick = f[3]; g.appendChild(c);
@@ -121,6 +121,5 @@
       var r2 = el('div', 'row'); r2.append(ko, tu); b.appendChild(r2);
     }).catch(function () { b.replaceChildren(el('p', '', 'Koneksi gagal.')); });
   }
-  window.bxDash = dash;
   if (A.me()) A.me() && api().then(function (j) { if (j.ok) { avatar = j.avatar; paintAcc(); } });
 })();
