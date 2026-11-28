@@ -41,3 +41,10 @@ git push -u origin main
 4. Klik Deploy
 
 Setelah itu, tiap `git push` akan otomatis deploy ulang.
+
+## Exclusive Collection (not for sale)
+- Data ada di `js/exclusive.js` (array `EXCLUSIVE`), gaya di `css/exclusive.css`.
+- Terpisah dari `works.js`, jadi tidak ikut hitungan "terjual" dan tidak punya tombol beli.
+- Item dengan `featured: true` (Trend Romance) tampil sebagai hero dengan video memudar.
+- Agar video mulus di HP/iPad/laptop: taruh mp4 ringan (720p, tanpa suara, di bawah 8 MB) di `assets/`
+  lalu isi `video: 'assets/romance.mp4'`. Kalau dikosongkan, video diambil dari folder Drive.
