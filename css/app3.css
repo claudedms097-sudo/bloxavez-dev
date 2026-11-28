@@ -33,3 +33,9 @@
 .adm .btn{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){.side,.dlg,.dlg .box,.bar3 i{transition:none}}
 #list .card{position:relative}
+.dlg .wave{width:100%;height:64px;margin:14px 0 4px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-edge-dim)}
+.dlg .msg2{margin:6px 0 4px;font-size:13px;color:var(--ink-2);min-height:20px}
+.dlg .fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px;margin:10px 0}
+.dlg .fx label{display:flex;justify-content:space-between;gap:8px}.dlg .fx b{color:var(--orange-2);font-weight:500}
+.dlg input[type=range]{padding:0;border:0;background:none;accent-color:var(--orange);height:32px}
+.dlg input[type=file]{font-size:14px}
