@@ -4,7 +4,7 @@
 //
 // Teks bertanda "GANTI:" adalah contoh. Hapus bagian yang tidak perlu (array boleh kosong []).
 module.exports = {
-  name: 'avxsed',
+  name: 'ARDHES',
   alias: 'BLOXAVEZ DEV',
   role: 'Roblox Developer',
   tagline: 'Sistem game, UI, dan cinematic yang dibangun rapi, dikerjakan satu orang dari awal sampai selesai.',
