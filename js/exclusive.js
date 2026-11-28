@@ -13,7 +13,7 @@ var EXCLUSIVE = [
   { key: 'romance', featured: true,
     title: 'TREND ROMANCE', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema romansa: kamera lembut, warna hangat, dan momen yang terasa seperti adegan film.',
-    drive: '1kgAZxOMVMn9hkSWl8P5AIdUwr5BkQkf9', file: '', video: '', thumb: '' },
+    drive: '1kgAZxOMVMn9hkSWl8P5AIdUwr5BkQkf9', file: '', video: 'romance.mp4', thumb: '' },
 
   { key: 'perfect', title: 'TREND PERFECT CINEMATIC', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Perfect dengan transisi kamera yang halus dan pewarnaan sinematik.',
