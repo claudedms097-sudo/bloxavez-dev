@@ -17,15 +17,15 @@ var EXCLUSIVE = [
 
   { key: 'perfect', title: 'TREND PERFECT CINEMATIC', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Perfect dengan transisi kamera yang halus dan pewarnaan sinematik.',
-    drive: '1x-dFKdyxedjV9x_XzCwihDetoUOWobol', file: '', video: '', thumb: 'perfect.png' },
+    drive: '1x-dFKdyxedjV9x_XzCwihDetoUOWobol', file: '', video: '', thumb: '' },
 
   { key: 'dunia', title: 'TREND DUNIA YANG NANTI', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Dunia Yang Nanti dengan suasana tenang dan pengambilan gambar yang emosional.',
-    drive: '1NZHlPV1iExIUQ7B4wm_r6ugS7ix3IF8H', file: '', video: '', thumb: 'duniayangnanti.png' },
+    drive: '1NZHlPV1iExIUQ7B4wm_r6ugS7ix3IF8H', file: '', video: '', thumb: '' },
 
   { key: 'debu', title: 'TREND BUTIRAN DEBU', cat: 'Cinematic', year: 2026,
     desc: 'Cinematic bertema Butiran Debu dengan nuansa hangat dan sentuhan cahaya yang lembut.',
-    drive: '1L_FveLXF_Wt-YypEmd6u6TeJfnZW7VRD', file: '', video: '', thumb: 'butirandebu.png' }
+    drive: '1L_FveLXF_Wt-YypEmd6u6TeJfnZW7VRD', file: '', video: '', thumb: '' }
 ];
 
 (function () {
@@ -751,16 +751,67 @@ var EXCLUSIVE = [
   }
 })();
 
-/* layar masuk: satu klik untuk mengizinkan suara */
+/* ============================================================
+   LAYAR WELCOME (satu klik di sini sekaligus mengizinkan suara)
+   ============================================================ */
 (function () {
-  if (!document.querySelector('.rm') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  'use strict';
+  if (!document.querySelector('.rm')) return;
+  var KEY = 'bx_nama', nama = '';
+  try { nama = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var jam = new Date().getHours();
+  var waktu = jam < 4 ? 'Selamat malam' : jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang'
+            : jam < 18 ? 'Selamat sore' : 'Selamat malam';
+
   var gate = document.createElement('div');
   gate.className = 'rm-gate';
-  gate.innerHTML = '<button type="button">Masuk &#9829;</button><small>Dengan suara</small>';
-  gate.addEventListener('click', function () {
+  gate.setAttribute('role', 'dialog');
+  gate.setAttribute('aria-modal', 'true');
+  gate.setAttribute('aria-labelledby', 'wcTitle');
+  var hati = '';
+  for (var i = 0; i < 12; i++) {
+    hati += '<i style="--x:' + ((i * 37) % 96 + 2) + '%;--s:' + (10 + (i * 7) % 14) + 'px;--t:' +
+      (6 + (i * 3) % 6) + 's;--d:' + (-i * 0.9) + 's">&#9829;</i>';
+  }
+  gate.innerHTML =
+    '<div class="wc-love" aria-hidden="true">' + hati + '</div>' +
+    '<form class="wc-card" novalidate>' +
+      '<img src="favicon.svg" alt="">' +
+      '<span class="wc-time"></span>' +
+      '<h2 id="wcTitle">Welcome, <b></b></h2>' +
+      '<p>Selamat datang di BLOXAVEZ DEV. Lihat sistem, UI, dan cinematic Roblox pilihan.</p>' +
+      '<input maxlength="20" placeholder="Nama kamu (opsional)" aria-label="Nama kamu" autocomplete="nickname">' +
+      '<button type="submit" class="wc-main">Explore &#9829;</button>' +
+      '<button type="button" class="wc-alt">Langsung order</button>' +
+      '<small>Nyalakan volume untuk pengalaman terbaik</small>' +
+    '</form>';
+
+  var form = gate.querySelector('form'), input = gate.querySelector('input'),
+      who = gate.querySelector('h2 b');
+  gate.querySelector('.wc-time').textContent = waktu;
+  function sapa() { who.textContent = input.value.trim() || 'Developer'; }
+  input.value = nama; sapa();
+  input.addEventListener('input', sapa);
+
+  var lama = document.body.style.overflow, done = false;
+  function tutup(tujuan) {
+    if (done) return;
+    done = true;
+    try { localStorage.setItem(KEY, input.value.trim()); } catch (e) {}
+    input.blur();
     gate.classList.add('off');
-    setTimeout(function () { gate.remove(); }, 600);
-  });
+    document.body.style.overflow = lama;
+    setTimeout(function () {
+      gate.remove();
+      var b = tujuan && document.querySelector(tujuan);
+      if (b) b.click(); /* pakai navigasi bawaan web */
+    }, 600);
+  }
+  form.addEventListener('submit', function (e) { e.preventDefault(); tutup('[data-scroll="exclusive"]'); });
+  gate.querySelector('.wc-alt').addEventListener('click', function () { tutup('[data-go="order"]'); });
+  gate.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutup(); });
+
   document.body.appendChild(gate);
-  gate.querySelector('button').focus({ preventScroll: true });
+  document.body.style.overflow = 'hidden';
 })();
