@@ -1,0 +1,191 @@
+/* ============================================================
+   EXCLUSIVE COLLECTION
+   Aturan performa: hanya animasi transform/opacity, tanpa
+   backdrop-filter dan tanpa filter blur besar. Satu mask statis
+   di hero untuk efek video "memudar" (bukan kotak).
+   ============================================================ */
+/* variabel di :root karena popup berada di luar section */
+:root{--rose:#ff4f84;--rose-2:#ff9db9;--wine:#3a0b1f;--gold:#f5c76b;--gold-2:#ffe7a6;--gold-d:#8a5f17}
+#exclusive{
+  padding-bottom:clamp(20px,4vw,48px);
+  overflow-x:clip;
+}
+.ex-head .eyebrow{color:var(--gold)}
+.ex-head .lead{margin-bottom:clamp(24px,4vw,40px)}
+
+/* ---------- label EXCLUSIVE · NOT FOR SALE ---------- */
+.ex-badge{position:relative;display:inline-flex;align-items:center;gap:9px;max-width:100%;padding:8px 16px 8px 12px;border-radius:99px;overflow:hidden;isolation:isolate;
+  font:600 .74rem/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:#2a1700;
+  background:linear-gradient(110deg,#ffe7a6,#f5c76b 45%,#d9a43a 70%,#ffe7a6);
+  box-shadow:0 6px 22px rgba(245,199,107,.28),inset 0 1px 0 rgba(255,255,255,.7)}
+.ex-badge svg{width:14px;height:14px;flex:none;fill:#2a1700}
+.ex-badge b{font-weight:800}
+.ex-badge i{width:1px;height:12px;background:rgba(42,23,0,.4)}
+.ex-badge span{opacity:.85}
+.ex-badge::after{content:"";position:absolute;inset:0;z-index:1;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);
+  transform:translateX(-130%) skewX(-20deg);animation:exShine 4.2s ease-in-out infinite}
+@keyframes exShine{0%,55%{transform:translateX(-130%) skewX(-20deg)}100%{transform:translateX(330%) skewX(-20deg)}}
+.ex-badge.sm{padding:6px 12px 6px 9px;font-size:.66rem}
+
+/* ============================================================
+   HERO TREND ROMANCE
+   ============================================================ */
+.rm{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(540px,56vw,660px);
+  margin:0 calc(var(--pad) * -1) clamp(28px,4vw,52px);
+  opacity:0;transform:translate3d(0,26px,0);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rm.in{opacity:1;transform:none}
+
+.rm-glow{position:absolute;inset:-8% 0;z-index:-3;pointer-events:none;
+  background:
+    radial-gradient(52% 58% at 72% 46%,rgba(255,64,120,.42),transparent 70%),
+    radial-gradient(38% 46% at 10% 86%,rgba(255,140,90,.2),transparent 72%),
+    radial-gradient(34% 40% at 40% 8%,rgba(160,60,255,.16),transparent 72%);
+  animation:rmBreathe 8s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes rmBreathe{from{transform:scale(1);opacity:.85}to{transform:scale(1.07);opacity:1}}
+
+/* video memudar: mask radial statis, tidak ada tepi kotak */
+.rm-media{position:absolute;z-index:-2;top:0;right:0;bottom:0;left:20%;overflow:hidden;
+  -webkit-mask-image:radial-gradient(ellipse 56% 56% at 50% 50%,#000 32%,rgba(0,0,0,.55) 58%,transparent 88%);
+          mask-image:radial-gradient(ellipse 56% 56% at 50% 50%,#000 32%,rgba(0,0,0,.55) 58%,transparent 88%);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%;
+  transform:translateZ(0)}
+.rm-fallback{position:absolute;inset:0;
+  background:
+    radial-gradient(60% 70% at 55% 45%,rgba(255,79,132,.55),transparent 70%),
+    radial-gradient(45% 55% at 80% 75%,rgba(255,170,120,.35),transparent 70%),
+    linear-gradient(160deg,#2a0a1a,#12060d)}
+.rm-media .ex-pic,.rm-media .ex-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ex-pic{opacity:0;transition:opacity .8s}
+.ex-pic.ok{opacity:1}
+.ex-vid{opacity:0;transition:opacity 1s}
+.live>.ex-vid{opacity:1}
+
+/* hati melayang (dipause saat hero di luar layar) */
+.rm-parts{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.rm-p{position:absolute;left:var(--x);bottom:-30px;width:var(--s);height:var(--s);opacity:0;
+  animation:rmRise var(--t) linear var(--d) infinite;will-change:transform,opacity}
+.rm-p svg{width:100%;height:100%;fill:var(--rose-2)}
+@keyframes rmRise{
+  0%{transform:translate3d(0,0,0) scale(.7);opacity:0}
+  15%{opacity:.75}
+  100%{transform:translate3d(var(--dx),-620px,0) scale(1.15);opacity:0}
+}
+.rm.idle .rm-glow,.rm.idle .rm-p,.rm.idle .ex-badge::after{animation-play-state:paused}
+
+.rm-body{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(14px,2vw,22px);
+  width:min(560px,100%);padding:clamp(28px,5vw,64px) var(--pad);text-shadow:0 2px 26px rgba(20,4,12,.65)}
+.rm-title{font:800 clamp(3rem,9vw,6.4rem)/.9 var(--disp);letter-spacing:-.045em;margin:4px 0 0;
+  background:linear-gradient(115deg,#fff 8%,#ffd1de 38%,#ff6f98 70%,#f5c76b 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;
+  filter:drop-shadow(0 6px 28px rgba(255,64,120,.35))}
+.rm-desc{max-width:44ch;color:rgba(255,240,245,.82);font-size:clamp(.98rem,1.5vw,1.1rem);margin:0}
+.rm-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rm-chips span{padding:6px 14px;border-radius:99px;font:500 .82rem/1.2 var(--disp);color:#ffe6ee;background:rgba(255,79,132,.16);border:1px solid rgba(255,157,185,.35);text-shadow:none}
+.rm-chips span:last-child{color:var(--gold-2);background:rgba(245,199,107,.12);border-color:rgba(245,199,107,.4)}
+.rm-btn{display:inline-flex;align-items:center;gap:10px;margin-top:6px;padding:15px 26px;border:0;border-radius:99px;
+  font:700 1rem/1 var(--disp);color:#fff;text-shadow:none;
+  background:linear-gradient(135deg,#ff6f98,#ff3d74 60%,#d6246a);
+  box-shadow:0 10px 30px rgba(255,61,116,.42),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .3s var(--spring),box-shadow .3s}
+.rm-btn svg{width:17px;height:17px;fill:#fff}
+.rm-btn:active{transform:scale(.96)}
+@media (hover:hover){.rm-btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 16px 40px rgba(255,61,116,.55),inset 0 1px 0 rgba(255,255,255,.5)}}
+
+/* HP: video di atas, memudar ke bawah menyatu dengan teks */
+@media (max-width:719px){
+  .rm{display:block;min-height:0;padding-top:min(84vw,430px)}
+  .rm-media{left:0;bottom:auto;height:min(112vw,560px);
+    -webkit-mask-image:radial-gradient(ellipse 58% 56% at 50% 50%,#000 34%,rgba(0,0,0,.55) 60%,transparent 88%);
+            mask-image:radial-gradient(ellipse 58% 56% at 50% 50%,#000 34%,rgba(0,0,0,.55) 60%,transparent 88%)}
+  .rm-body{width:100%;padding-top:0;padding-bottom:30px}
+  .rm-glow{background:
+    radial-gradient(70% 40% at 50% 22%,rgba(255,64,120,.42),transparent 70%),
+    radial-gradient(60% 40% at 15% 90%,rgba(255,140,90,.18),transparent 72%)}
+  .rm-btn{width:100%;justify-content:center}
+  @keyframes rmRise{
+    0%{transform:translate3d(0,0,0) scale(.7);opacity:0}
+    15%{opacity:.75}
+    100%{transform:translate3d(var(--dx),-420px,0) scale(1.1);opacity:0}
+  }
+}
+/* iPad portrait / tablet kecil */
+@media (min-width:720px) and (max-width:1023px){
+  .rm-media{left:12%}
+  .rm-body{width:min(500px,62%)}
+}
+
+/* ============================================================
+   KARTU EXCLUSIVE (3 lainnya): bingkai emas, beda dari kartu biasa
+   ============================================================ */
+.ex-grid{display:grid;gap:clamp(14px,2vw,24px);grid-template-columns:1fr}
+@media (min-width:640px){.ex-grid{grid-template-columns:repeat(3,1fr)}}
+
+.ex-card{position:relative;display:flex;flex-direction:column;text-align:left;padding:10px;border-radius:var(--r-xl);color:inherit;
+  border:1px solid transparent;
+  background:
+    linear-gradient(165deg,#1d1612,#0e0b09) padding-box,
+    linear-gradient(135deg,#ffe7a6,#8a5f17 30%,#f5c76b 52%,#7a521a 78%,#ffe7a6) border-box;
+  box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 36px rgba(245,199,107,.07);
+  opacity:0;transform:translate3d(0,24px,0);
+  transition:opacity .8s var(--ease),transform .8s var(--ease),box-shadow .4s}
+.ex-card.in{opacity:1;transform:none}
+@media (hover:hover){
+  .ex-card.in:hover{transform:translate3d(0,-6px,0);box-shadow:0 24px 56px rgba(0,0,0,.55),0 0 46px rgba(245,199,107,.2)}
+  .ex-card:hover .ex-pic{transform:scale(1.06)}
+}
+.ex-card:active{transform:scale(.975)}
+.ex-thumb{position:relative;aspect-ratio:4/3;border-radius:calc(var(--r-xl) - 10px);overflow:hidden;background:#15110e;isolation:isolate}
+.ex-ph{position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--a,135deg),rgba(245,199,107,.55),#2a1608 70%)}
+.ex-thumb .ex-pic,.ex-thumb .ex-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ex-thumb .ex-pic{transition:opacity .7s,transform .9s var(--ease)}
+.ex-thumb::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(to top,rgba(14,11,9,.92) 0%,rgba(14,11,9,.4) 28%,transparent 55%);
+  box-shadow:inset 0 0 0 1px rgba(245,199,107,.2)}
+.ex-ribbon{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 9px;border-radius:99px;
+  font:800 .68rem/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:#2a1700;
+  background:linear-gradient(110deg,#ffe7a6,#f5c76b 55%,#d9a43a);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.ex-ribbon svg{width:12px;height:12px;fill:#2a1700}
+.ex-meta{display:flex;flex-direction:column;gap:3px;padding:16px 12px 4px}
+.ex-meta b{font:800 clamp(1.1rem,1.7vw,1.3rem)/1.15 var(--disp);letter-spacing:-.02em;
+  background:linear-gradient(100deg,#fff,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.ex-yr{color:var(--ink-3);font:500 .85rem var(--disp)}
+.ex-blurb{padding:6px 12px 10px;color:var(--ink-2);font-size:.9rem;line-height:1.55;flex:1;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ex-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 6px;padding-top:12px;border-top:1px solid rgba(245,199,107,.18);font:600 .8rem var(--disp)}
+.ex-nfs{display:inline-flex;align-items:center;gap:6px;color:var(--gold)}
+.ex-nfs svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ex-go{color:var(--ink-2);white-space:nowrap}
+.ex-nfs{white-space:nowrap}
+@media (min-width:640px) and (max-width:1023px){.ex-go{display:none}}
+.ex-go::after{content:" \203A"}
+
+/* ============================================================
+   DETAIL (modal)
+   ============================================================ */
+.ex-in{position:relative;display:flex;flex-direction:column;align-items:flex-start}
+.ex-in h3{margin-top:16px}
+.ex-in .meta{color:var(--gold)}
+.ex-in.rm-theme{background:radial-gradient(62% 48% at 50% 34%,rgba(255,64,120,.17),transparent 100%)}
+.ex-in.rm-theme .meta{color:var(--rose-2)}
+.ex-note{display:flex;align-items:flex-start;gap:12px;width:100%;margin-bottom:22px;padding:14px 16px;border-radius:var(--r-md);
+  color:var(--ink-2);font-size:.92rem;line-height:1.5;background:rgba(245,199,107,.08);border:1px solid rgba(245,199,107,.28)}
+.ex-note svg{flex:none;width:18px;height:18px;margin-top:2px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ex-note b{color:var(--gold-2)}
+.ex-show{width:100%}
+.ex-show .m{position:relative}
+.ex-show .m>img{width:100%;height:100%;object-fit:cover;display:block}
+.ex-show .m>iframe{border:0;width:100%;height:100%;display:block}
+.ex-play{position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:0;
+  background:linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,.08));color:#fff;font:600 .9rem var(--disp);text-shadow:0 1px 5px #000}
+.ex-play-i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;padding-left:3px;
+  background:linear-gradient(135deg,#ff6f98,#d6246a);box-shadow:0 8px 28px rgba(0,0,0,.4);transition:transform .25s}
+.ex-play-i svg{width:20px;height:20px;fill:#fff}
+@media (hover:hover){.ex-play:hover .ex-play-i{transform:scale(1.08)}}
+
+/* ---------- aksesibilitas / perangkat lemah ---------- */
+@media (prefers-reduced-motion:reduce){
+  .rm,.ex-card{opacity:1;transform:none;transition:none}
+  .rm-glow,.rm-p,.ex-badge::after{animation:none}
+  .rm-p{display:none}
+}
+@media (prefers-reduced-transparency:reduce){.ex-card{background:#15100d}}
