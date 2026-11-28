@@ -25,7 +25,7 @@
   addEventListener('resize', onScroll);
 
   /* slider: isi warna mengikuti nilai */
-  function fill(r) { var p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); }
+  function fill(r) { r.style.setProperty('--f', ((r.value - r.min) / (r.max - r.min)).toFixed(4)); }
   document.addEventListener('input', function (e) { if (e.target.type === 'range') fill(e.target); }, true);
   new MutationObserver(function (m) {
     m.forEach(function (x) { [].forEach.call(x.addedNodes, function (n) { if (n.querySelectorAll) [].forEach.call(n.querySelectorAll('input[type=range]'), fill); }); });
