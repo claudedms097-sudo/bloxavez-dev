@@ -396,11 +396,13 @@
   })();
 
   /* pindah halaman dengan tirai kaca */
+  var LABEL = { order: 'Order', leaderboard: 'Leaderboard', portofolio: 'Portofolio' };
   function swap(name) {
     document.querySelectorAll('.view').forEach(function (v) {
       v.classList.toggle('on', v.id === name);
     });
     scrollTo(0, 0);
+    window.dispatchEvent(new CustomEvent('bx:view', { detail: name }));
   }
 
   function show(name, instant, noPush) {
@@ -415,7 +417,7 @@
 
     curtain.classList.remove('out');
     curtain.classList.add('in');
-    count.textContent = name === 'order' ? 'Order' : 'BLOXAVEZ';
+    count.textContent = LABEL[name] || 'BLOXAVEZ';
 
     setTimeout(function () {
       swap(name);
@@ -450,7 +452,8 @@
   });
 
   function fromHash() {
-    return location.hash === '#order' ? 'order' : 'home';
+    var h = location.hash.slice(1);
+    return (h === 'order' || h === 'leaderboard' || h === 'portofolio') ? h : 'home';
   }
 
   addEventListener('popstate', function () {
@@ -458,7 +461,7 @@
     show(fromHash(), true, true);
   });
 
-  if (fromHash() === 'order') swap('order');
+  if (fromHash() !== 'home') swap(fromHash());
 
   /* form order */
   $('#discordLink').href = CONFIG.discordInvite;
