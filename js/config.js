@@ -1,7 +1,7 @@
 /* ===== PENGATURAN UTAMA, EDIT FILE INI ===== */
 var CONFIG = {
   // Link invite server Discord, atau link profil Discord kamu
-  discordInvite: 'https://discord.gg/TmnU48Yfw',
+  discordInvite: 'https://discord.gg/aUrFAbsKJ',
 
   // Link logo (persegi tidak masalah, otomatis dipotong jadi lingkaran)
   logo: 'Bloxavez Metallic Development Logo.png',
