@@ -14,10 +14,10 @@
     A.requireLogin(function () { A.go('order'); });
   }, true);
 
-  var IC = { home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', order: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4', audio: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4-6', back: 'M15 18l-6-6 6-6', out: 'M9 4H5v16h4M16 8l4 4-4 4M20 12H9' };
+  var IC = { home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', order: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4', audio: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4-6', monitor: 'M3 12h4l3-8 4 16 3-8h4', back: 'M15 18l-6-6 6-6', out: 'M9 4H5v16h4M16 8l4 4-4 4M20 12H9' };
   var TABS_BASE = [['home', 'Ringkasan', 'home'], ['order', 'Order dan progress', 'order'], ['audio', 'Audio tools', 'audio'], ['profil', 'Profil', 'user']];
   /* tab "Data pembeli" hanya untuk owner */
-  function tabs() { return prof && prof.owner ? TABS_BASE.slice(0, 3).concat([['buyers', 'Data pembeli', 'users']], TABS_BASE.slice(3)) : TABS_BASE; }
+  function tabs() { return prof && prof.owner ? TABS_BASE.slice(0, 3).concat([['monitor', 'Monitor system', 'monitor'], ['buyers', 'Data pembeli', 'users']], TABS_BASE.slice(3)) : TABS_BASE; }
   var root = el('div', 'app5'), side = el('aside', 'a5side'), main = el('main', 'a5main'), tab = 'home', pushed = false, prof = null;
   root.setAttribute('aria-label', 'Dashboard'); root.append(side, main); document.body.appendChild(root);
 
@@ -32,7 +32,7 @@
       tab = t || 'home'; root.classList.add('on'); document.body.classList.add('in-app'); document.body.style.overflow = 'hidden';
       if (location.hash !== '#dashboard') { history.pushState(null, '', '#dashboard'); pushed = true; }
       requestAnimationFrame(function () { mark(true); }); main.replaceChildren(el('p', 'sub', 'Memuat…'));
-      profApi().then(function (j) { if (j.ok) prof = j; if (tab === 'buyers' && !(prof && prof.owner)) tab = 'home'; buildSide(); paintMe(); mark(true); show(); });
+      profApi().then(function (j) { if (j.ok) prof = j; if ((tab === 'buyers' || tab === 'monitor') && !(prof && prof.owner)) tab = 'home'; buildSide(); paintMe(); mark(true); show(); });
     });
   }
   function close() {
@@ -140,6 +140,8 @@
     } else if (tab === 'order') {
       var p2 = el('div', 'pn'); p2.appendChild(el('h4', '', prof.owner ? 'Semua order (owner)' : 'Order saya'));
       main.append(el('h2', '', 'Order dan progress'), el('p', 'sub', 'Pantau tiap order sampai selesai.'), p2); orders(p2);
+    } else if (tab === 'monitor' && prof.owner) {
+      if (window.bxMonitor) window.bxMonitor(main, A);
     } else if (tab === 'buyers' && prof.owner) {
       buyersPanel();
     } else if (tab === 'audio') {
