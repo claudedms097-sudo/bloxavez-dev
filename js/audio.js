@@ -27,9 +27,10 @@
     dry.connect(out); wet.connect(out); ew.connect(out);
     return {
       s: s, out: out,
-      set: function (p) {
-        s.playbackRate.value = Math.pow(2, p.pitch / 12); lo.gain.value = p.bass; hi.gain.value = p.treble;
-        wet.gain.value = p.reverb / 100; ew.gain.value = p.echo / 100; out.gain.value = p.volume / 100;
+      set: function (p, sm) {
+        function put(a, v) { if (sm) a.setTargetAtTime(v, ctx.currentTime, 0.02); else a.value = v; }
+        put(s.playbackRate, Math.pow(2, p.pitch / 12)); put(lo.gain, p.bass); put(hi.gain, p.treble);
+        put(wet.gain, p.reverb / 100); put(ew.gain, p.echo / 100); put(out.gain, p.volume / 100);
       }
     };
   }
@@ -63,7 +64,8 @@
   window.openAudio = function (host) {
     var P = {}, buf = null, ctx = null, cur = null, name = 'audio';
     FX.forEach(function (f) { P[f[0]] = f[5]; });
-    var d = el('div', 'dlg wide'), b = el('div', 'box'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.appendChild(b); if (host) host.appendChild(b); else document.body.appendChild(d);
+    var raf = 0;
+    var d = el('div', 'dlg wide'), b = el('div', 'box nob'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.appendChild(b); if (host) host.appendChild(b); else document.body.appendChild(d);
     function close() { stop(); d.classList.remove('on'); setTimeout(function () { d.remove(); if (ctx) ctx.close(); }, 400); }
     d.addEventListener('click', function (e) { if (e.target === d) close(); });
 
@@ -76,7 +78,7 @@
     FX.forEach(function (f) {
       var w = el('div'), l = el('label', '', f[1]), v = el('b', '', f[5] + f[6]), r = el('input'); r.type = 'range'; r.min = f[2]; r.max = f[3]; r.step = f[4]; r.value = f[5];
       l.appendChild(v); outs[f[0]] = [r, v, f];
-      r.oninput = function () { P[f[0]] = +r.value; v.textContent = r.value + f[6]; if (cur) cur.set(P); };
+      r.oninput = function () { P[f[0]] = +r.value; v.textContent = r.value + f[6]; if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (cur) cur.set(P, true); }); };
       w.append(l, r); grid.appendChild(w);
     });
     var fmt = el('select'); [['wav', 'WAV 16-bit'], ['mp3-128', 'MP3 128 kbps'], ['mp3-192', 'MP3 192 kbps'], ['mp3-320', 'MP3 320 kbps']].forEach(function (o) { var x = el('option', '', o[1]); x.value = o[0]; fmt.appendChild(x); });
