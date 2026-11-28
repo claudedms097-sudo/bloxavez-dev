@@ -29,8 +29,8 @@
     A.requireLogin(function () {
       tab = t || 'home'; root.classList.add('on'); document.body.style.overflow = 'hidden';
       if (location.hash !== '#dashboard') { history.pushState(null, '', '#dashboard'); pushed = true; }
-      paintSide(); main.replaceChildren(el('p', 'sub', 'Memuat…'));
-      profApi().then(function (j) { if (j.ok) prof = j; paintSide(); show(); });
+      requestAnimationFrame(function () { mark(true); }); main.replaceChildren(el('p', 'sub', 'Memuat…'));
+      profApi().then(function (j) { if (j.ok) prof = j; paintMe(); mark(); show(); });
     });
   }
   function close() {
@@ -40,19 +40,32 @@
   addEventListener('popstate', function () { if (location.hash !== '#dashboard' && root.classList.contains('on')) { root.classList.remove('on'); document.body.style.overflow = ''; pushed = false; } });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('on') && !document.querySelector('.dlg.on')) close(); });
 
-  function paintSide() {
-    side.replaceChildren();
+  var slide = el('i', 'slide'), btns = {}, meBox = el('div', 'me');
+  function buildSide() {
+    side.replaceChildren(slide);
     var h = el('h5'), im = el('img'); im.src = 'favicon.svg'; im.alt = ''; h.append(im, document.createTextNode('BLOXAVEZ DEV')); side.appendChild(h);
     TABS.forEach(function (t) {
-      var b = el('button', 'it' + (t[0] === tab ? ' on' : '')); b.append(svg(IC[t[2]]), document.createTextNode(t[1]));
-      b.onclick = function () { tab = t[0]; paintSide(); show(); }; side.appendChild(b);
+      var b = el('button', 'it'); b.append(svg(IC[t[2]]), document.createTextNode(t[1]));
+      b.onclick = function () { if (tab === t[0]) return; tab = t[0]; mark(); show(); }; btns[t[0]] = b; side.appendChild(b);
     });
     side.appendChild(el('div', 'sp'));
     var bk = el('button', 'it'); bk.append(svg(IC.back), document.createTextNode('Kembali ke web')); bk.onclick = close;
     var lo = el('button', 'it'); lo.append(svg(IC.out), document.createTextNode('Keluar')); lo.onclick = function () { A.logout(); close(); };
-    var me = el('div', 'me'), tx = el('div'); tx.append(el('b', '', prof ? prof.username : ''), el('span', '', prof && prof.owner ? 'Owner' : 'Member')); me.append(avatarEl('av'), tx);
-    side.append(bk, lo, me);
+    side.append(bk, lo, meBox);
   }
+  function mark(instant) {
+    Object.keys(btns).forEach(function (k) { btns[k].classList.toggle('on', k === tab); });
+    var b = btns[tab]; if (!b) return;
+    if (instant) slide.style.transition = 'none';
+    slide.style.width = b.offsetWidth + 'px'; slide.style.height = b.offsetHeight + 'px';
+    slide.style.transform = 'translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)';
+    if (instant) { slide.offsetWidth; slide.style.transition = ''; }
+  }
+  function paintMe() {
+    meBox.replaceChildren(); var tx = el('div'); tx.append(el('b', '', prof ? prof.username : ''), el('span', '', prof && prof.owner ? 'Owner' : 'Member')); meBox.append(avatarEl('av'), tx);
+  }
+  addEventListener('resize', function () { mark(true); });
+  buildSide(); paintMe();
 
   function wheel(data) {
     var tot = data.reduce(function (s, x) { return s + x[1]; }, 0), C = 2 * Math.PI * 70, off = 0, w = el('div', 'wheel'), s = document.createElementNS(NS, 'svg'), segs = [];
@@ -75,7 +88,7 @@
     main.replaceChildren(); main.scrollTop = 0;
     if (tab === 'home') {
       var o = prof.orders, data = [['Audio diolah', prof.audio, '#ff7a1f'], ['Order berjalan', o.wait + o.work, '#8a2be2'], ['Order selesai', o.done, '#ff3d6e']];
-      var pn = el('div', 'pn'), gr = el('div', 'dgrid'), st = el('div', 'stats');
+      var pn = el('div', 'pn'), gr = el('div', 'dgrid'), st = el('div', 'dstats');
       data.forEach(function (x) { var c = el('div'), s = el('span'), i = el('i'); i.style.background = x[2]; s.append(i, document.createTextNode(x[0])); c.append(el('b', '', String(x[1])), s); st.appendChild(c); });
       var tc = el('div'); tc.append(el('b', '', String(o.total)), el('span', '', 'Total order')); st.appendChild(tc);
       gr.append(wheel(data), st); pn.append(el('h4', '', 'Aktivitas'), gr);
@@ -101,7 +114,7 @@
           var url = c.toDataURL('image/jpeg', 0.82); face(url);
           profApi({ avatar: url }).then(function (j) {
             if (!j.ok) { msg.textContent = j.error || 'Foto gagal disimpan (kode ' + j._s + ').'; face(prof.avatar); return; }
-            prof.avatar = url; msg.textContent = 'Foto tersimpan.'; paintSide(); dispatchEvent(new Event('bx:auth'));
+            prof.avatar = url; msg.textContent = 'Foto tersimpan.'; paintMe(); dispatchEvent(new Event('bx:auth'));
           }).catch(function () { msg.textContent = 'Koneksi gagal.'; face(prof.avatar); });
         };
         im.onerror = function () { msg.textContent = 'File ini bukan gambar yang bisa dibaca.'; }; im.src = u;
@@ -110,6 +123,19 @@
       row.append(lab, tx); pf.append(el('h4', '', 'Foto profil'), row, msg);
       main.append(el('h2', '', 'Profil'), el('p', 'sub', 'Klik foto untuk mengganti. Gambar otomatis dipotong persegi.'), pf);
     }
+  }
+  /* sidebar web: pil putih ikut berpindah ke menu yang disorot */
+  var sd = document.querySelector('.side');
+  if (sd) {
+    var hot = function (e) {
+      var b = e.target.closest && e.target.closest('button'), p = sd.querySelector('.slide'); if (!b || !p || b.disabled || !sd.contains(b)) return;
+      [].forEach.call(sd.querySelectorAll('button.hot'), function (x) { x.classList.remove('hot'); }); b.classList.add('hot');
+      var first = p.style.opacity !== '1'; if (first) p.style.transition = 'none';
+      p.style.width = b.offsetWidth + 'px'; p.style.height = b.offsetHeight + 'px'; p.style.transform = 'translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)'; p.style.opacity = 1;
+      if (first) { p.offsetWidth; p.style.transition = ''; }
+    };
+    sd.addEventListener('pointerover', hot); sd.addEventListener('focusin', hot);
+    sd.addEventListener('pointerleave', function () { var p = sd.querySelector('.slide'); if (p) p.style.opacity = 0; [].forEach.call(sd.querySelectorAll('button.hot'), function (x) { x.classList.remove('hot'); }); });
   }
   window.bxDash = open;
   if (location.hash === '#dashboard') A.requireLogin(function () { open('home'); });
