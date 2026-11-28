@@ -4,6 +4,8 @@
 //   DISCORD_OWNER_ID   = ID Discord kamu (angka)
 
 const API = 'https://discord.com/api/v10';
+const redis = require('./_redis');
+const L = require('./_lib');
 let dmChannel = null;
 const hits = new Map();
 
@@ -48,6 +50,8 @@ module.exports = async (req, res) => {
     } catch (e) { return res.status(403).json({ ok: false, error: 'origin' }); }
   }
 
+  const user = L.user(req);
+  if (!user) return res.status(401).json({ ok: false, error: 'login' });
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   if (limited(ip)) return res.status(429).json({ ok: false, error: 'rate_limit' });
 
@@ -55,11 +59,14 @@ module.exports = async (req, res) => {
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   b = b || {};
 
-  const nama = clip(b.nama, 200), user = clip(b.discord, 100), desc = clip(b.desc, 1000);
-  if (!nama || !user || !desc) return res.status(400).json({ ok: false, error: 'invalid' });
+  const nama = clip(b.nama, 200), user_ = clip(b.discord, 100), desc = clip(b.desc, 1000);
+  if (!nama || !user_ || !desc) return res.status(400).json({ ok: false, error: 'invalid' });
 
   const id = 'BLX-' + Date.now().toString(36).toUpperCase().slice(-5);
   const unix = Math.floor(Date.now() / 1000);
+  const order = { id, user, nama, discord: user_, project: clip(b.project, 120), svc: clip(b.svc, 200), budget: clip(b.budget, 100), deadline: clip(b.deadline, 100), desc, status: 'Menunggu', progress: 0, note: '', at: Date.now(), updated: Date.now() };
+  try { await redis([['SET', 'order:' + id, JSON.stringify(order)], ['LPUSH', 'orders:all', id], ['LPUSH', 'orders:u:' + user, id]]); }
+  catch (e) { console.error('simpan order gagal', e && e.message); return res.status(500).json({ ok: false, error: 'store' }); }
   const message = {
     allowed_mentions: { parse: [] },
     embeds: [{
@@ -67,8 +74,10 @@ module.exports = async (req, res) => {
       color: 16739347,
       fields: [
         { name: 'Nama', value: nama, inline: true },
-        { name: 'Username Discord', value: user, inline: true },
+        { name: 'Username Discord', value: user_, inline: true },
         { name: 'Waktu order', value: '<t:' + unix + ':F>\n<t:' + unix + ':R>' },
+        { name: 'Project', value: order.project || '-', inline: true },
+        { name: 'Akun web', value: user, inline: true },
         { name: 'Layanan', value: clip(b.svc, 200) || '-', inline: true },
         { name: 'Budget', value: clip(b.budget, 100) || '-', inline: true },
         { name: 'Deadline', value: clip(b.deadline, 100) || '-', inline: true },
