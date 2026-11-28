@@ -82,7 +82,8 @@ async function ping(req, res) {
   if (b.event === 'stop') { await redis([['DEL', 'srv:' + sys + ':' + jobId], ['ZREM', 'act:' + sys, placeId + ':' + jobId]]); return res.json({ ok: true }); }
 
   const players = (Array.isArray(b.players) ? b.players : []).slice(0, 60).map((p) => ({ id: num(p && p.id, 1e13), n: txt(p && p.n, 24) }));
-  const srv = { p: placeId, sys, ver: txt(b.ver, 16), n: players.length, max: num(b.max, 500), priv: !!b.isPrivate, pl: players, at: now, up: num(b.uptime, 1e8) };
+  const cnt = Math.max(players.length, num(b.count, 500)); // jumlah pemain tetap terhitung walau nama tidak dikirim
+  const srv = { p: placeId, sys, ver: txt(b.ver, 16), n: cnt, max: num(b.max, 500), priv: !!b.isPrivate, pl: players, at: now, up: num(b.uptime, 1e8) };
   const bk = Math.floor(now / BUCKET), mk = 'map:' + placeId;
   const r = await redis([
     ['SET', 'srv:' + sys + ':' + jobId, JSON.stringify(srv), 'EX', String(TTL)],
@@ -90,8 +91,8 @@ async function ping(req, res) {
     ['HSETNX', mk, 'first', String(now)],
     ['HSET', mk, 'name', txt(b.mapName, 80), 'uni', String(num(b.universeId, 1e13)), 'cid', String(num(b.creatorId, 1e13)), 'ct', txt(b.creatorType, 8), 'last', String(now), 'v:' + sys, srv.ver, 'c:' + sys, lic.client || ''],
     ['ZADD', 'seen', String(now), String(placeId)],
-    ['ZADD', 'peak', 'GT', String(players.length), String(placeId)],
-    ['HSET', 'pb:' + bk, jobId, placeId + ':' + players.length],
+    ['ZADD', 'peak', 'GT', String(cnt), String(placeId)],
+    ['HSET', 'pb:' + bk, jobId, placeId + ':' + cnt],
     ['EXPIRE', 'pb:' + bk, '93600']
   ]);
   if (r[2].result) await redis([['ZADD', 'fresh', String(now), String(placeId)]]); // map baru pertama kali terlihat
