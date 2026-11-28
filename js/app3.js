@@ -90,7 +90,7 @@
     [].forEach.call(document.querySelectorAll('#list .card'), function (c, i) {
       if (!WORKS[i]) return;
       var s = c.querySelector('.sold') || c.appendChild(el('span', 'sold'));
-      s.replaceChildren(el('b', '', String(sold[WORKS[i].title] || 0)), document.createTextNode(' terjual'));
+      var n = (WORKS[i].sold || 0) + (sold[WORKS[i].title] || 0); if (n) s.replaceChildren(el('b', '', String(n)), document.createTextNode(' terjual')); else s.textContent = 'Baru';
     });
   }
   api('/api/orders?stats=1').then(function (j) { if (j.ok) { sold = j.sold || {}; paintSold(); } });
@@ -101,7 +101,7 @@
   new MutationObserver(function () {
     var m = $('#modal'), i = +m.dataset.workIndex;
     if (!WORKS[i] || mIn.querySelector('.buy')) return;
-    var b = el('button', 'btn buy', 'Beli project ini · ' + (sold[WORKS[i].title] || 0) + ' terjual');
+    var b = el('button', 'btn buy', 'Beli project ini');
     b.onclick = function () { project = WORKS[i].title; $('#close').click(); requireLogin(function () { go('order'); setTimeout(prefill, 450); }); };
     var h = mIn.querySelector('p'); if (h) h.after(b);
   }).observe(mIn, { childList: true });
@@ -159,6 +159,6 @@
     }
     return c;
   }
-  window.bxAuth = { requireLogin: requireLogin, showProgress: showProgress, authDlg: authDlg, logout: logout, go: go, scrollTo: scrollTo, me: function () { return me; } };
+  window.bxAuth = { requireLogin: requireLogin, showProgress: showProgress, authDlg: authDlg, card: card, api: api, logout: logout, go: go, scrollTo: scrollTo, me: function () { return me; } };
   loadMe();
 })();
