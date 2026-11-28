@@ -88,6 +88,9 @@
 .rm-top svg{width:14px;height:14px;fill:var(--gold)}
 .rm-top b{font-weight:800;color:var(--gold-2)}
 .rm-top span{opacity:.85}
+.rm-snd{padding:8px 14px;border-radius:99px;font:600 .72rem/1 var(--disp);color:#fff;text-shadow:none;cursor:pointer;
+  background:rgba(10,10,12,.5);border:1px solid rgba(255,157,185,.45)}
+.rm-snd[hidden]{display:none}
 .rm-title{font:800 clamp(2.3rem,5.6vw,4.2rem)/.95 var(--disp);letter-spacing:-.04em;margin:2px 0 0;
   background:linear-gradient(115deg,#fff 10%,#ffd6e2 45%,#ff8aaa 85%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}
