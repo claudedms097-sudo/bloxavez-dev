@@ -66,3 +66,20 @@
 .side button.hot{color:#16161a}
 .side .slide{opacity:0}
 @media(max-width:700px){header .logo{display:none}}
+
+/* slider ringan: tanpa blur di panel audio, animasi latar berhenti saat dashboard terbuka */
+.dlg .box.nob{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(24,24,30,.94)}
+.a5main .dlg .box.nob{background:rgba(255,255,255,.05);box-shadow:none}
+.in-app .ambient i{animation-play-state:paused}
+.dlg input[type=range]{will-change:auto;contain:layout style}
+/* shine di tombol saat hover */
+.btn,nav button.cta,.acc{position:relative;overflow:hidden;isolation:isolate}
+.btn::after,nav button.cta::after,.acc::after{content:"";position:absolute;top:-20%;left:0;width:45%;height:140%;pointer-events:none;opacity:0;z-index:2;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-120%) skewX(-20deg)}
+.btn.ghost::after,.acc::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent)}
+.btn:disabled::after{display:none}
+@media(hover:hover){
+  .btn:hover::after,nav button.cta:hover::after,.acc:hover::after{animation:bxshine .8s var(--ease)}
+}
+.btn:focus-visible::after,nav button.cta:focus-visible::after,.acc:focus-visible::after{animation:bxshine .8s var(--ease)}
+@keyframes bxshine{0%{opacity:1;transform:translateX(-120%) skewX(-20deg)}100%{opacity:1;transform:translateX(330%) skewX(-20deg)}}
+@media(prefers-reduced-motion:reduce){.btn::after,nav button.cta::after,.acc::after{display:none}}
