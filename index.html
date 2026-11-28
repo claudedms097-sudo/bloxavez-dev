@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/app3.css">
   <link rel="stylesheet" href="css/app4.css">
   <link rel="stylesheet" href="css/app5.css">
+  <link rel="stylesheet" href="css/app6.css">
 </head>
 <body>
 <div class="curtain" id="curtain"><img src="favicon.svg" alt=""><span id="count">0</span></div>
@@ -89,7 +90,6 @@
         <button class="btn" data-go="order">Mulai order</button>
       </div>
     </section>
-    <footer><span><img src="favicon.svg" alt="">BLOXAVEZ DEV</span><span>Terima order lewat Discord</span></footer>
   </div>
 
    <!-- ORDER -->
@@ -188,7 +188,48 @@
       </form>
     </div>
   </div>
+
+  <!-- LEADERBOARD -->
+  <div class="view" id="leaderboard"><div class="lb" id="lb"></div></div>
+
+  <!-- PORTOFOLIO DEVELOPER (privat: isi datang dari /api/portfolio, hanya owner) -->
+  <div class="view" id="portofolio"><div class="pf" id="pf"></div></div>
 </main>
+
+<footer class="sf">
+  <div class="sf-in">
+    <div class="sf-crumb"><img src="favicon.svg" alt=""><i aria-hidden="true">&rsaquo;</i><span id="sfPage">Beranda</span></div>
+    <div class="sf-cols">
+      <div>
+        <h6>Jelajahi</h6>
+        <button type="button" data-scroll="works">Project</button>
+        <button type="button" data-scroll="services">Layanan</button>
+        <button type="button" data-go="order">Order</button>
+        <button type="button" data-go="leaderboard">Leaderboard</button>
+      </div>
+      <div>
+        <h6>Akun</h6>
+        <button type="button" data-act="dash">Dashboard</button>
+        <button type="button" data-act="progress">Progress order</button>
+        <button type="button" data-act="audio">Audio tools</button>
+      </div>
+      <div>
+        <h6>Dukungan</h6>
+        <a id="sfSaweria" href="https://saweria.co/BloxavezDev" target="_blank" rel="noopener">Saweria</a>
+        <button type="button" data-act="qris">QRIS</button>
+        <a id="sfDiscord" href="#" target="_blank" rel="noopener">Discord</a>
+      </div>
+      <div>
+        <h6>BLOXAVEZ DEV</h6>
+        <p>Roblox developer: sistem game, UI, dan cinematic. Terima order lewat Discord.</p>
+      </div>
+    </div>
+    <div class="sf-base">
+      <span>Hak cipta &copy; <span id="sfYear">2026</span> BLOXAVEZ DEV. Seluruh hak cipta dilindungi undang-undang.</span>
+      <span>Indonesia</span>
+    </div>
+  </div>
+</footer>
 
 <div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Detail project">
   <div class="sheet" id="sheet">
@@ -211,5 +252,7 @@
 <script src="js/audio.js"></script>
 <script src="js/app4.js"></script>
 <script src="js/app5.js"></script>
+<script src="js/app6.js"></script>
+<script src="js/app7.js"></script>
 </body>
 </html>
