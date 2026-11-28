@@ -603,7 +603,7 @@ var EXCLUSIVE = [
     if (!d || modalOpen() || Date.now() - d.t > 600 || Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 12) return;
     var stack = document.elementsFromPoint(e.clientX, e.clientY);
     /* jangan tembus header / navigasi */
-    if (stack[0] && stack[0].closest('header,nav,.modal')) return;
+    if (stack[0] && stack[0].closest('header,nav,.modal,.rm-gate')) return;
     for (var n = 0; n < stack.length; n++) {
       var c = stack[n].closest('.ex-card');
       if (c) {
@@ -749,4 +749,18 @@ var EXCLUSIVE = [
       });
     });
   }
+})();
+
+/* layar masuk: satu klik untuk mengizinkan suara */
+(function () {
+  if (!document.querySelector('.rm') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var gate = document.createElement('div');
+  gate.className = 'rm-gate';
+  gate.innerHTML = '<button type="button">Masuk &#9829;</button><small>Dengan suara</small>';
+  gate.addEventListener('click', function () {
+    gate.classList.add('off');
+    setTimeout(function () { gate.remove(); }, 600);
+  });
+  document.body.appendChild(gate);
+  gate.querySelector('button').focus({ preventScroll: true });
 })();
