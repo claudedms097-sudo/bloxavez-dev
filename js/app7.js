@@ -112,7 +112,7 @@
       d.skills.forEach(function (g) {
         var t = el('div', 'tile sk'); t.appendChild(el('h4', '', g.group));
         (g.items || []).forEach(function (it) {
-          var r = el('div', 'sbar'), top = el('div', 'bt'), tr = el('i'), fi = el('u');
+          var r = el('div', 'sbar'), top = el('div', 'sk-bt'), tr = el('i'), fi = el('u');
           top.append(el('span', '', it[0]), el('em', '', it[1] + '%'));
           fi.style.setProperty('--lv', Math.max(0, Math.min(100, it[1])) / 100); tr.appendChild(fi);
           r.append(top, tr); t.appendChild(r);
