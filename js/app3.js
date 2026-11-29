@@ -166,7 +166,7 @@
       if (!reg) f.appendChild(el('small', 'bx-forgot', 'Lupa password? Hubungi owner lewat Discord.'));
       if (window.bxVisit && bxVisit.enabled()) { /* Google opsional: hanya membagikan nama, email, foto ke owner */
         var gw = el('div', 'bx-gw'), gb = el('div', 'bx-gbtn');
-        gw.append(el('div', 'bx-or', 'atau'), gb, el('small', 'bx-gn', 'Lanjutkan dengan Google. Nama, email, dan fotomu dibagikan ke owner sebagai pengunjung. Untuk order tetap pakai akun di atas.'));
+        gw.append(el('div', 'bx-or', 'atau'), gb, el('small', 'bx-gn', 'Login dilindungi oleh Google. Lanjutkan dengan aman menggunakan akun Google-mu.'));
         f.appendChild(gw); bxVisit.mountGoogle(gb);
       }
       sb.onclick = function () { flip(!reg); };
