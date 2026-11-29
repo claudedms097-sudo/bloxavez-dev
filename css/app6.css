@@ -171,8 +171,8 @@ footer.sf span{display:inline;gap:0}
 .pf-skills{display:grid;gap:clamp(10px,1.6vw,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .sk h4{font:800 1.15rem var(--disp);margin-bottom:6px}
 .sbar{margin-top:14px}
-.bt{display:flex;justify-content:space-between;gap:10px;font:500 .92rem var(--disp)}
-.bt em{font-style:normal;color:var(--orange-2)}
+.sk-bt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;height:auto;overflow:visible;background:none;border-radius:0;font:500 .92rem var(--disp)}
+.sk-bt em{font-style:normal;color:var(--orange-2)}
 .sbar i{display:block;height:6px;margin-top:7px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
 .sbar u{display:block;width:100%;height:100%;border-radius:9px;text-decoration:none;background:linear-gradient(90deg,var(--orange),var(--orange-2));transform:scaleX(0);transform-origin:left;transition:transform 1s var(--ease) .15s}
 .pf-sec.in .sbar u{transform:scaleX(var(--lv))}
