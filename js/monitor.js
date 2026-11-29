@@ -26,6 +26,16 @@
     if (ch) s += '<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="' + h * 0.5 + '" fill="#fff" fill-opacity=".92">' + ch + '</text>';
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(s + '</svg>');
   }
+  /* peringatan contoh: map milik owner lain memakai license kita, lengkap dengan detail map */
+  function demoBad(maps, lics, now, i, why) {
+    var b = maps[i] || maps[0], l = lics[0], pl = [];
+    for (var j = 0; j < 4; j++) pl.push({ id: 2000 + j, n: ['Rafi', 'Lala', 'Gio', 'Mei'][j], img: art(j + 4, 64, 64, ['R', 'L', 'G', 'M'][j]) });
+    var sv = [{ jobId: 'f9e8d7c6-b5a4-4321-8fed-cba987654321', sys: l ? l.sys : 'fishing-v1', ver: '1.0.3', n: 9, max: 30, priv: false, pl: pl, at: now - 40000, up: 5400, p: b.id }];
+    var m = Object.assign({}, b, { first: now - 4 * 36e5, last: now - 40000, peak: 14, servers: sv, online: true, violation: true,
+      systems: [{ id: l ? l.sys : 'fishing-v1', ver: '1.0.3', client: l ? l.client : '' }] });
+    return { t: now - 40000, first: now - 4 * 36e5, hits: 18 + i, p: b.id, c: b.owner.id, k: 'BLX-DEMO', r: why, n: b.name,
+      lic: l ? { key: l.key, sys: l.sys, client: l.client, ownerId: l.ownerId, ownerName: l.ownerName, ownerType: l.ownerType, img: l.img, off: false } : null, map: m };
+  }
   function demo(real) {
     var S = ['fishing-v1', 'mining-v1', 'pet-v1'], NM = ['Aldi', 'Mira', 'Kevin', 'Sari', 'Dewa', 'Nia', 'Fikri', 'Tara', 'Gilang', 'Putri', 'Zaki', 'Rani'], now = Date.now(), base, pool;
     if (real) { base = real.maps.slice(0, 9); pool = real.players; }
@@ -48,7 +58,7 @@
     var hist = []; for (var q = 47; q >= 0; q--) hist.push({ t: now - q * 18e5, players: Math.round(70 + 45 * Math.sin((48 - q) / 6) + Math.random() * 18), maps: 4 + Math.round(2 * Math.sin((48 - q) / 9) + 1) });
     var lics = [0, 1, 3].filter(function (i) { return maps[i]; }).map(function (i, x) { var o = maps[i].owner; return { key: 'BLX-DEMO-' + x + 'AAA-0000', sys: S[i % 3], client: maps[i].name, ownerId: o.id, ownerName: o.name, ownerType: o.type, img: o.img, places: [], off: x === 2 }; });
     return { ok: true, demo: true, now: now, maps: maps, hist: hist, lics: lics, fresh: maps[3] ? [maps[3].id] : [],
-      bad: [{ t: now - 36e5, p: 123456789, c: 99887766, k: 'BLX-7F3A', r: 'owner', n: 'Map tidak dikenal' }] };
+      bad: [demoBad(maps, lics, now, 6, 'owner'), demoBad(maps, lics, now, 4, 'place')] };
   }
 
   window.bxMonitor = function (main, A) {
@@ -108,8 +118,15 @@
 
       if (d.bad.length || d.fresh.length) {
         var al = el('div', 'pn alert'); al.appendChild(el('h4', '', 'Peringatan'));
-        d.bad.slice(0, 5).forEach(function (b) { var i = el('div', 'al bad'); i.append(el('b', '', ({ place: 'License dipakai di map yang tidak diizinkan', owner: 'License dipakai di map milik owner lain' })[b.r] || 'License tidak dikenal'), el('span', '', (b.n || 'Map') + ' · PlaceId ' + b.p + (b.c ? ' · creator ' + b.c : '') + ' · key ' + b.k + '… · ' + ago(b.t))); al.appendChild(i); });
-        d.fresh.forEach(function (id) { var m = maps.filter(function (x) { return x.id === id; })[0]; if (!m) return; var i = el('div', 'al new'); i.append(el('b', '', 'Map baru memakai system'), el('span', '', m.name + ' · ' + (m.owner.name || '-') + ' · ' + ago(m.first))); al.appendChild(i); });
+        al.appendChild(el('p', 'sub', 'Klik sebuah peringatan untuk melihat detail map-nya, sama seperti membuka map yang sedang aktif.'));
+        d.bad.slice(0, 8).forEach(function (b) {
+          var i = el('div', 'al bad' + (b.map ? ' click' : '')), tt = el('b', '', ({ place: 'License dipakai di map yang tidak diizinkan', owner: 'License dipakai di map milik owner lain' })[b.r] || 'License tidak dikenal');
+          var mp = b.map, ow = mp && mp.owner && mp.owner.name ? ' · ' + (mp.owner.type === 'Group' ? 'Group ' : '') + mp.owner.name : '';
+          i.append(tt, el('span', '', (b.n || (mp && mp.name) || 'Map') + ow + ' · PlaceId ' + b.p + (b.c ? ' · creator ' + b.c : '') + ' · key ' + b.k + '… · ' + (b.hits > 1 ? b.hits + ' percobaan · ' : '') + ago(b.t)));
+          if (mp) { var go = el('em', 'al-go', 'Lihat detail map'); i.appendChild(go); open(i, mp, b); }
+          al.appendChild(i);
+        });
+        d.fresh.forEach(function (id) { var m = maps.filter(function (x) { return x.id === id; })[0]; if (!m) return; var i = el('div', 'al new click'); i.append(el('b', '', 'Map baru memakai system'), el('span', '', m.name + ' · ' + (m.owner.name || '-') + ' · ' + ago(m.first)), el('em', 'al-go', 'Lihat detail map')); open(i, m); al.appendChild(i); });
         body.appendChild(al);
       }
 
@@ -137,7 +154,7 @@
     }
 
     function live(m) { return el('span', 'dot ' + (m.online ? 'on' : 'off')); }
-    function open(n, m) { n.tabIndex = 0; n.setAttribute('role', 'button'); n.onclick = function () { drawer(m); }; n.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drawer(m); } }; return n; }
+    function open(n, m, v) { n.tabIndex = 0; n.setAttribute('role', 'button'); n.onclick = function () { drawer(m, v); }; n.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drawer(m, v); } }; return n; }
     function ownLine(m) { var s = el('small', 'mc-ow'); s.append(face(m.owner.img, m.owner.name, 'mon-av xs' + (m.owner.type === 'Group' ? ' grp' : '')), el('span', '', (m.owner.type === 'Group' ? 'Group ' : '') + (m.owner.name || 'Owner tidak diketahui'))); return s; }
     function card(m) {
       var c = el('div', 'mc'), cv = el('div', 'mc-cv'), bd = el('span', 'mc-bd'), pp = el('span', 'mc-pp', nf(sumP(m)) + ' pemain'), b = el('div', 'mc-b'), h = el('div', 'mc-h'), t = el('div', 'mc-t'), g = el('div', 'mc-g'), sc = el('div', 'mchips');
@@ -168,11 +185,12 @@
     }
 
     /* ---------- detail map ---------- */
-    function drawer(m) {
+    function drawer(m, v) {
       shut(); var ov = el('div', 'mon-ov'), pn = el('aside', 'mon-dr'), x = el('button', 'btn ghost', 'Tutup'); dr = ov; x.type = 'button';
       ov.onclick = function (e) { if (e.target === ov) shut(); }; x.onclick = shut; pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', m.name);
       pn.appendChild(el('div', 'dr-cv')); pn.lastChild.appendChild(pic(m.cover || m.icon, m.name, 'mon-cv'));
       var h = el('div', 'dr-h'), t = el('div'); t.append(el('h3', '', m.name), ownLine(m)); h.append(thumb(m, 'mon-ic lg'), t, x); pn.appendChild(h);
+      if (v) pn.appendChild(violation(m, v));
       var lk = el('div', 'dr-l'), ou = ownerUrl(m.owner); lk.append(live(m), el('span', '', m.online ? 'Aktif sekarang' : 'Offline, terakhir ' + ago(m.last)));
       var ac = el('div', 'dr-a'); ac.appendChild(link(RB + 'games/' + m.id, 'Buka map di Roblox', 'btn')); if (ou) ac.appendChild(link(ou, m.owner.type === 'Group' ? 'Buka group' : 'Buka profil owner', 'btn ghost'));
       var cp = el('button', 'btn ghost', 'Salin link map'); cp.type = 'button'; cp.onclick = function () { copy(RB + 'games/' + m.id, cp); }; ac.appendChild(cp); pn.append(lk, ac);
@@ -191,6 +209,34 @@
         c.append(hd, el('small', 'jid', s.jobId), b, pl); pn.appendChild(c);
       });
       ov.appendChild(pn); document.body.appendChild(ov); requestAnimationFrame(function () { ov.classList.add('on'); });
+    }
+    /* kotak peringatan di atas detail map: apa yang dilanggar, license mana, siapa pemiliknya vs siapa yang memakai */
+    function violation(m, v) {
+      var bx = el('div', 'dr-warn'), why = ({ place: 'License dipakai di map yang tidak diizinkan (PlaceId tidak ada di daftar license).', owner: 'License dipakai di map milik owner lain (creator game tidak sama dengan owner license).' })[v.r] || 'License tidak dikenal.';
+      bx.append(el('b', '', 'Pemakaian tidak sah'), el('p', '', why));
+      var g = el('div', 'dr-g'), l = v.lic;
+      [['Terdeteksi pertama', dt(v.first || m.first)], ['Terakhir', ago(v.t)], ['Jumlah percobaan', nf(v.hits || 1)], ['Key', (l ? l.key.slice(0, 13) : v.k) + '…'], ['System', (l && l.sys) || '-'], ['Client terdaftar', (l && l.client) || '-']].forEach(function (a) { var c = el('div'); c.append(el('span', '', a[0]), el('b', '', String(a[1]))); g.appendChild(c); });
+      bx.appendChild(g);
+      var cmp = el('div', 'dr-cmp'), a1 = el('div', 'cmp'), a2 = el('div', 'cmp bad');
+      a1.append(el('small', '', 'Pemilik license (sah)'), who(l ? { name: l.ownerName, id: l.ownerId, type: l.ownerType, img: l.img } : null));
+      a2.append(el('small', '', 'Yang memakai (map ini)'), who(m.owner));
+      cmp.append(a1, a2); bx.appendChild(cmp);
+      if (l && l.key && !l.off) {
+        var rv = el('button', 'btn danger', 'Cabut license ini'); rv.type = 'button';
+        rv.onclick = function () {
+          if (rv.dataset.sure !== '1') { rv.dataset.sure = '1'; rv.textContent = 'Yakin? Server pelanggar akan dimatikan'; setTimeout(function () { rv.dataset.sure = ''; rv.textContent = 'Cabut license ini'; }, 3000); return; }
+          if (st.demo) { rv.textContent = 'Mode contoh: tidak diubah'; return; }
+          rv.disabled = true; A.api('/api/sys', { body: { action: 'toggle', key: l.key, off: true } }).then(function () { shut(); load(); });
+        };
+        bx.appendChild(rv);
+      } else if (l && l.off) bx.appendChild(el('p', 'sub', 'License ini sudah dicabut.'));
+      return bx;
+    }
+    function who(o) {
+      var r = el('div', 'who'), t = el('div', 'mtx');
+      if (!o || (!o.name && !o.id)) { t.append(el('b', '', 'Tidak diketahui')); r.appendChild(t); return r; }
+      t.append(el('b', '', o.name || ('ID ' + o.id)), el('small', '', (o.type === 'Group' ? 'Group' : 'User') + (o.id ? ' · ID ' + o.id : '')));
+      r.append(face(o.img, o.name, 'mon-av lgx' + (o.type === 'Group' ? ' grp' : '')), t); return r;
     }
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && dr) { e.stopPropagation(); shut(); } }, true);
 
