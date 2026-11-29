@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   try {
     if (b.action === 'me') {
       const u = L.user(req);
-      return u ? res.json({ ok: true, username: u, owner: L.isOwner(u) }) : res.status(401).json({ ok: false });
+      return u ? res.json({ ok: true, username: u, owner: L.isOwner(u), token: L.sign(u) }) : res.status(401).json({ ok: false }); // token baru: sesi diperpanjang selama masih dipakai
     }
     if (!/^[a-z0-9_]{3,20}$/.test(name)) return res.status(400).json({ ok: false, error: 'Username 3-20 karakter: huruf kecil, angka, underscore.' });
     if (pw.length < 8 || pw.length > 72) return res.status(400).json({ ok: false, error: 'Password 8-72 karakter.' });
