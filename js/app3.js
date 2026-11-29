@@ -164,6 +164,11 @@
       var sw = el('p', 'bx-sw'), sb = el('button', 'bx-link', reg ? 'Masuk di sini' : 'Daftar sekarang'); sb.type = 'button';
       sw.append(document.createTextNode(reg ? 'Sudah punya akun? ' : 'Belum punya akun? '), sb); f.appendChild(sw);
       if (!reg) f.appendChild(el('small', 'bx-forgot', 'Lupa password? Hubungi owner lewat Discord.'));
+      if (window.bxVisit && bxVisit.enabled()) { /* Google opsional: hanya membagikan nama, email, foto ke owner */
+        var gw = el('div', 'bx-gw'), gb = el('div', 'bx-gbtn');
+        gw.append(el('div', 'bx-or', 'atau'), gb, el('small', 'bx-gn', 'Lanjutkan dengan Google. Nama, email, dan fotomu dibagikan ke owner sebagai pengunjung. Untuk order tetap pakai akun di atas.'));
+        f.appendChild(gw); bxVisit.mountGoogle(gb);
+      }
       sb.onclick = function () { flip(!reg); };
 
       function oops(t) { msg.textContent = t; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
