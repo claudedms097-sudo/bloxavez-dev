@@ -233,7 +233,10 @@
     var x = el('button', 'bx-set-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', lang === 'en' ? 'Close settings' : 'Tutup pengaturan'); x.onclick = function () { open(false); }; h.appendChild(x);
     rowLang = seg(lang === 'en' ? 'Language' : 'Bahasa', [['id', 'ID'], ['en', 'EN']], function () { return lang; }, function (v) { setLang(v); });
     rowTheme = seg(lang === 'en' ? 'Theme' : 'Tema', [['dark', lang === 'en' ? 'Dark' : 'Gelap'], ['light', lang === 'en' ? 'Light' : 'Terang']], function () { return theme; }, function (v) { theme = v; ls(KT, v); applyTheme(); paint(); });
-    pan.append(h, rowLang, rowTheme, el('small', 'bx-set-n', lang === 'en' ? 'Default: Indonesian + dark. Saved on this device.' : 'Default: Indonesia + gelap. Tersimpan di perangkat ini.'));
+    var gRow = null;
+    if (window.bxVisit && bxVisit.enabled()) { gRow = el('div', 'bx-set-g'); gRow.appendChild(el('span', 'bx-set-l', lang === 'en' ? 'Google' : 'Google')); var gb = el('div', 'bx-gbtn'); gRow.appendChild(gb); setTimeout(function () { bxVisit.mountGoogle(gb); }, 0); }
+    pan.append.apply(pan, [h, rowLang, rowTheme].concat(gRow ? [gRow] : []));
+    pan.append( el('small', 'bx-set-n', lang === 'en' ? 'Default: Indonesian + dark. Saved on this device.' : 'Default: Indonesia + gelap. Tersimpan di perangkat ini.'));
     fab.setAttribute('aria-label', lang === 'en' ? 'Open settings' : 'Buka pengaturan');
   }
   function paint() {
