@@ -60,6 +60,21 @@ async function enrich(unis) {
   return out;
 }
 
+// sama seperti enrich(), tapi hasilnya di-cache 10 menit di Redis (hash "rbxc") supaya dashboard tetap ringan
+async function enrichCached(unis) {
+  const u = [...new Set(unis.filter(Boolean))].slice(0, 20);
+  if (!u.length) return {};
+  let c = []; try { c = (await redis([['HMGET', 'rbxc', ...u.map(String)]]))[0].result || []; } catch (e) {}
+  const out = {}, miss = [];
+  u.forEach((id, i) => { const o = jp(c[i]); if (o && Date.now() - o.at < 6e5) out[id] = o.d; else miss.push(id); });
+  if (miss.length) {
+    const info = await enrich(miss), w = [];
+    Object.keys(info).forEach((k) => { out[k] = info[k]; w.push(k, JSON.stringify({ at: Date.now(), d: info[k] })); });
+    if (w.length) { try { await redis([['HSET', 'rbxc', ...w], ['EXPIRE', 'rbxc', '3600']]); } catch (e) {} }
+  }
+  return out;
+}
+
 async function ping(req, res) {
   const b = L.body(req), key = txt(b.key, 60), now = Date.now();
   const placeId = num(b.placeId, 1e13), jobId = txt(b.jobId, 64);
@@ -74,7 +89,11 @@ async function ping(req, res) {
   else if (lic.ownerId && (cid !== lic.ownerId || (lic.ownerType && ct !== lic.ownerType))) why = 'owner';
   else if (lic.places && lic.places.length && !lic.places.includes(placeId)) why = 'place';
   if (why) {
-    await redis([['ZADD', 'bad', String(now), JSON.stringify({ t: now, p: placeId, c: cid, k: key.slice(0, 8), r: why, n: txt(b.mapName, 60) })], ['ZREMRANGEBYRANK', 'bad', '0', '-101']]);
+    // simpan detail server pelanggar supaya bisa dibuka seperti map aktif di dashboard
+    const bpl = (Array.isArray(b.players) ? b.players : []).slice(0, 30).map((p) => ({ id: num(p && p.id, 1e13), n: txt(p && p.n, 24) }));
+    const rec = { t: now, p: placeId, c: cid, ct, k: key.slice(0, 8), r: why, n: txt(b.mapName, 60), u: num(b.universeId, 1e13), j: jobId,
+      cnt: Math.max(bpl.length, num(b.count, 500)), max: num(b.max, 500), priv: !!b.isPrivate, ver: txt(b.ver, 16), up: num(b.uptime, 1e8), pl: bpl };
+    await redis([['ZADD', 'bad', String(now), JSON.stringify(rec)], ['ZREMRANGEBYRANK', 'bad', '0', '-301']]);
     return res.status(403).json({ ok: false });
   }
   if (lic.off) return res.json({ ok: true, kill: true });
@@ -147,7 +166,42 @@ async function overview(res) {
       owner: (r && r.owner) || { id: Number(h.cid) || 0, name: '', type: h.ct || 'User' }, icon: (r && r.icon) || '', cover: (r && r.cover) || '', rbx: r,
       first: Number(h.first) || 0, last: Number(h.last) || 0, peak: peak[p] || 0, systems, servers: sl, online: sl.length > 0 };
   });
-  res.json({ ok: true, now, lics, maps: out, hist, bad: (a[2] || []).map(jp).filter(Boolean).reverse(), fresh: (a[3] || []).map(Number) });
+  res.json({ ok: true, now, lics, maps: out, hist, bad: await violations(a[2] || [], lics, now), fresh: (a[3] || []).map(Number) });
+}
+
+// kelompokkan pelanggaran per map + license + alasan, lalu lengkapi dengan info map dari Roblox
+async function violations(raw, lics, now) {
+  const rows = raw.map(jp).filter(Boolean).reverse(), G = {};
+  rows.forEach((x) => {
+    const id = x.p + ':' + x.k + ':' + x.r, g = G[id] || (G[id] = { t: x.t, first: x.t, hits: 0, p: x.p, c: x.c, ct: x.ct || '', k: x.k, r: x.r, n: x.n, u: x.u || 0, peak: 0, srv: {} });
+    g.hits++; g.first = Math.min(g.first, x.t); g.peak = Math.max(g.peak, x.cnt || 0);
+    if (x.t >= g.t) { g.t = x.t; g.n = x.n || g.n; g.u = x.u || g.u; g.c = x.c; g.ct = x.ct || g.ct; }
+    if (x.j && (!g.srv[x.j] || x.t >= g.srv[x.j].t)) g.srv[x.j] = x;
+  });
+  const gs = Object.keys(G).map((k) => G[k]).sort((a, b) => b.t - a.t).slice(0, 12);
+  if (!gs.length) return [];
+  let info = {}; try { info = await enrichCached(gs.map((g) => g.u)); } catch (e) {}
+  const pu = [], cu = [], cg = [];
+  gs.forEach((g) => {
+    Object.keys(g.srv).forEach((j) => (g.srv[j].pl || []).forEach((q) => { if (q.id && pu.indexOf(q.id) < 0) pu.push(q.id); }));
+    const o = info[g.u] && info[g.u].owner; if (!o && g.c) (g.ct === 'Group' ? cg : cu).push(g.c);
+  });
+  const fc = await faces([...cu, ...pu.slice(0, 40)], cg);
+  return gs.map((g) => {
+    const r = info[g.u] || null, o = (r && r.owner) || { id: g.c, name: '', type: g.ct === 'Group' ? 'Group' : 'User', img: fc[(g.ct === 'Group' ? 'g:' : 'u:') + g.c] || '' };
+    const lic = lics.filter((l) => l.key.slice(0, 8) === g.k)[0] || null;
+    const servers = Object.keys(g.srv).map((j) => g.srv[j]).filter((x) => now - x.t < 10 * 60 * 1000).map((x) => ({
+      jobId: x.j, sys: lic ? lic.sys : '', ver: x.ver || '', n: x.cnt || 0, max: x.max || 0, priv: !!x.priv, at: x.t, up: x.up || 0, p: g.p,
+      pl: (x.pl || []).map((q) => ({ id: q.id, n: q.n, img: fc['u:' + q.id] || '' }))
+    }));
+    return {
+      t: g.t, first: g.first, hits: g.hits, p: g.p, c: g.c, k: g.k, r: g.r, n: g.n,
+      lic: lic ? { key: lic.key, sys: lic.sys, client: lic.client || '', ownerId: lic.ownerId || 0, ownerName: lic.ownerName || '', ownerType: lic.ownerType || '', img: lic.img || '', off: !!lic.off } : null,
+      map: { id: g.p, uni: g.u, name: (r && r.name) || g.n || 'Map ' + g.p, owner: o, icon: (r && r.icon) || '', cover: (r && r.cover) || '', rbx: r,
+        first: g.first, last: g.t, peak: g.peak, systems: lic ? [{ id: lic.sys, ver: (servers[0] && servers[0].ver) || '', client: lic.client || '' }] : [],
+        servers, online: now - g.t < TTL * 1000, violation: true }
+    };
+  });
 }
 
 async function admin(req, res) {
