@@ -17,7 +17,8 @@ module.exports = async (req, res) => {
     const owner = L.isOwner(u);
 
     if (req.method === 'GET') {
-      const ids = (await redis([['LRANGE', owner ? 'orders:all' : 'orders:u:' + u, '0', '99']]))[0].result || [];
+      const lim = owner && req.query && req.query.all ? '499' : '99'; // ?all=1 (owner): sampai 500 order untuk analitik
+      const ids = (await redis([['LRANGE', owner ? 'orders:all' : 'orders:u:' + u, '0', lim]]))[0].result || [];
       if (!ids.length) return res.json({ ok: true, owner, items: [] });
       const rows = await redis(ids.map((i) => ['GET', 'order:' + i]));
       const items = rows.map((r) => { try { return JSON.parse(r.result); } catch (e) { return null; } }).filter(Boolean);
