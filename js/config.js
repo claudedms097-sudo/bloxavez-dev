@@ -18,5 +18,5 @@ var CONFIG = {
   // OPSIONAL: Google OAuth Client ID (Web) supaya pengunjung bisa memilih "Masuk dengan Google".
   // Kalau diisi, nama + email + foto Google pengunjung tampil di dashboard owner (hanya jika pengunjung setuju).
   // Kosongkan ('') untuk mematikan. Client ID yang sama juga harus diisi di Vercel sebagai GOOGLE_CLIENT_ID.
-  googleClientId: ''
+  googleClientId: '430197702749-m78glern7694v2b5c0ku81ehk7ejer82.apps.googleusercontent.com'
 };
