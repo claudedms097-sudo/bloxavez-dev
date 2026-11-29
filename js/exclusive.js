@@ -320,8 +320,11 @@ var EXCLUSIVE = [
 
   hero.append(glow, media, parts, body);
   featHost.appendChild(hero);
-  btn.addEventListener('click', function () { openItem(feat); });
-  media.addEventListener('click', function () { openItem(feat); });
+  /* seluruh kartu hero bisa diketuk (di HP bagian bawah video tertutup area teks, jadi sebelumnya tidak merespons) */
+  hero.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.rm-snd')) return; /* tombol suara punya fungsi sendiri */
+    openItem(feat);
+  });
 
   /* ---------- pemutar hero: suara fade + crossfade saat mengulang ---------- */
   var VOL = 0.55;        // volume maksimal (0 - 1)
@@ -360,8 +363,8 @@ var EXCLUSIVE = [
     if (!H.build) H.build = prepare(feat).then(function (m) {
       setPoster(media, m.poster);
       if (!m.video) { H.build = null; return false; }
-      H.v = [0, 1].map(function () {
-        var v = mountVideo(media, m.video, 'auto');
+      H.v = [0, 1].map(function (_, n) {
+        var v = mountVideo(media, m.video, n && !canHover ? 'metadata' : 'auto'); /* HP: hemat memori supaya tab tidak dibuang browser */
         v.loop = false;          // pengulangan diatur manual
         v.style.opacity = '0';
         return v;
@@ -477,14 +480,14 @@ var EXCLUSIVE = [
   sndBtn.addEventListener('click', function () {
     if (H.sound && H.primed) {            // matikan
       H.sound = false; ramp(0, FADE_OUT);
-      if (current && current._t._v) current._t._v.muted = true;
+      if (current && current._tl._v) current._tl._v.muted = true;
     } else {                              // nyalakan
       H.sound = true;
       if (H.primed) { H.ctx.resume(); if (H.want) ramp(VOL, FADE_IN); }
       else if (H.v) unlock();             // langsung di dalam klik (penting untuk iPhone)
       else heroBuild().then(unlock);
       unlockCards();
-      if (current && current._t._v) cardSound(current._t._v);
+      if (current && current._tl._v) cardSound(current._tl._v);
     }
     drawBtn();
   });
@@ -523,16 +526,16 @@ var EXCLUSIVE = [
     });
   }
   function cardMount(c, m) {
-    setPoster(c._t, m.poster);
-    if (!m.video || lite || c._t._v || c._t._bad) return;
-    mountVideo(c._t, m.video, 'metadata');
+    setPoster(c._tl, m.poster);
+    if (!m.video || lite || c._tl._v || c._tl._bad) return;
+    mountVideo(c._tl, m.video, 'metadata');
   }
   /* sekali tap/klik: beri izin suara ke semua video kartu */
   function unlockCards() {
     if (!H.sound) return;
     cardAudio = true;
     cards.forEach(function (c) {
-      var v = c._t._v;
+      var v = c._tl._v;
       if (!v) return;
       if (c === current) { if (v.muted) cardSound(v); return; }
       if (v._ok || !v.paused) return;
@@ -544,9 +547,9 @@ var EXCLUSIVE = [
 
   function cardStop(c) {
     if (!c) return;
-    c._on = false; c._t._want = false;
-    c._t.classList.remove('live');
-    var v = c._t._v;
+    c._on = false; c._tl._want = false;
+    c._tl.classList.remove('live');
+    var v = c._tl._v;
     if (v) {
       if (v.muted) v.pause();
       else fadeVol(v, 0, FADE_OUT, function () { v.pause(); });
@@ -557,15 +560,15 @@ var EXCLUSIVE = [
     }
   }
   function cardStart(c) {
-    if (lite || c._t._bad || modalOpen()) return;
+    if (lite || c._tl._bad || modalOpen()) return;
     if (current && current !== c) cardStop(current);
-    current = c; c._on = true; c._t._want = true;
+    current = c; c._on = true; c._tl._want = true;
     heroPause(); /* hanya satu suara dalam satu waktu */
-    if (c._t._v) { cardSound(c._t._v); return; }
+    if (c._tl._v) { cardSound(c._tl._v); return; }
     prepare(c._it).then(function (m) {
       if (!c._on) return;
       cardMount(c, m);
-      if (c._t._v) cardSound(c._t._v);
+      if (c._tl._v) cardSound(c._tl._v);
     });
   }
 
@@ -585,7 +588,7 @@ var EXCLUSIVE = [
     var nfs = el('span', 'ex-nfs'); nfs.innerHTML = LOCK + 'Not for sale';
     foot.append(nfs, el('span', 'ex-go', 'Lihat showcase'));
     c.append(t, meta, el('p', 'ex-blurb', it.desc), foot);
-    c._it = it; c._t = t;
+    c._it = it; c._tl = t;
     c.addEventListener('click', function () { cardStop(c); openItem(it); });
 
     if (canHover) {
@@ -613,24 +616,25 @@ var EXCLUSIVE = [
     cards.push(c);
   });
 
-  /* ---------- HP: tap cadangan kalau klik tertahan elemen / script lain ---------- */
+  /* ---------- HP: tap cadangan kalau klik tertahan elemen / script lain ----------
+     Hanya berlaku bila elemen PALING ATAS di titik sentuh memang kartu exclusive.
+     (Dulu semua elemen di bawah titik sentuh ikut diperiksa, sehingga mengetuk tombol di dashboard / menu
+     / dialog tembus ke kartu trend di belakangnya dan membukanya.) */
+  function layerOpen() {
+    return document.body.classList.contains('in-app') ||
+      !!document.querySelector('.dlg.on,.side.on,.qmodal.on,.mon-ov,.rm-gate,.ex-view,.bx-cf,.bx-flash,.bx-set.open');
+  }
   var tap = null;
   window.addEventListener('pointerdown', function (e) {
     tap = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, t: Date.now() };
   }, true);
   window.addEventListener('pointerup', function (e) {
     var d = tap; tap = null;
-    if (!d || modalOpen() || Date.now() - d.t > 600 || Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 12) return;
-    var stack = document.elementsFromPoint(e.clientX, e.clientY);
-    /* jangan tembus header / navigasi */
-    if (stack[0] && stack[0].closest('header,nav,.modal,.rm-gate,.ex-view')) return;
-    for (var n = 0; n < stack.length; n++) {
-      var c = stack[n].closest('.ex-card');
-      if (c) {
-        setTimeout(function () { if (!modalOpen()) { cardStop(c); openItem(c._it); } }, 380);
-        return;
-      }
-    }
+    if (!d || layerOpen() || modalOpen() || Date.now() - d.t > 600 || Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 12) return;
+    var top = document.elementFromPoint(e.clientX, e.clientY);
+    if (!top || top.closest('header,nav,.modal,.side,.scrim,.app5')) return;
+    var c = top.closest('.ex-card');
+    if (c) setTimeout(function () { if (!layerOpen() && !modalOpen()) { cardStop(c); openItem(c._it); } }, 380);
   }, true);
 
   /* animasi kartu hanya jalan saat terlihat */
@@ -647,7 +651,7 @@ var EXCLUSIVE = [
   reveal(hero); cards.forEach(reveal);
   if (!hasIO) {
     hero._on = true; heroPlay();
-    others.forEach(function (it, i) { prepare(it).then(function (m) { setPoster(cards[i]._t, m.poster); }); });
+    others.forEach(function (it, i) { prepare(it).then(function (m) { setPoster(cards[i]._tl, m.poster); }); });
   } else {
     /* dekat layar: ambil poster; untuk hero, video langsung disiapkan agar siap saat terlihat */
     var near = new IntersectionObserver(function (es) {
@@ -656,7 +660,7 @@ var EXCLUSIVE = [
         near.unobserve(en.target);
         var isHero = en.target === hero;
         var it = isHero ? feat : en.target._it;
-        var box = isHero ? media : en.target._t;
+        var box = isHero ? media : en.target._tl;
         prepare(it).then(function (m) {
           setPoster(box, m.poster);
           if (isHero) heroBuild(); /* siapkan 2 video lebih awal */
@@ -665,6 +669,23 @@ var EXCLUSIVE = [
       });
     }, { rootMargin: '800px 0px' });
     near.observe(hero); cards.forEach(function (c) { near.observe(c); });
+
+    /* hemat memori: video kartu yang sudah jauh dari layar dilepas, dipasang lagi saat mendekat.
+       Memori berlebih adalah penyebab utama browser HP membuang tab lalu memuat ulang halaman. */
+    function cardFree(c) {
+      var v = c._tl._v; if (!v || c === current) return;
+      clearInterval(v._f); v.pause(); v.removeAttribute('src');
+      try { v.load(); } catch (e) {}
+      v.remove(); c._tl._v = null; c._tl._bad = false; c._tl.classList.remove('live'); c._freed = true;
+    }
+    var mem = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        var c = en.target;
+        if (!en.isIntersecting) cardFree(c);
+        else if (c._freed) { c._freed = false; prepare(c._it).then(function (m) { cardMount(c, m); }); }
+      });
+    }, { rootMargin: '1400px 0px' });
+    cards.forEach(function (c) { mem.observe(c); });
 
     /* hero: play saat minimal 30% terlihat, pause + hentikan animasi saat tidak */
     new IntersectionObserver(function (es) {
@@ -706,7 +727,7 @@ var EXCLUSIVE = [
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeItem(); });
 
   function openItem(it) {
-    if (view) return;
+    if (view || document.body.classList.contains('in-app')) return; /* jangan buka di belakang dashboard */
     lastFocus = document.activeElement;
     view = el('div', 'ex-view');
     view.setAttribute('role', 'dialog');
@@ -726,7 +747,9 @@ var EXCLUSIVE = [
     wrap.append(badge(), el('h3', '', it.title), el('div', 'meta', it.cat + ', ' + it.year), holder, el('p', '', it.desc), note);
     sheet.append(cl, wrap);
     view.appendChild(sheet);
-    view.addEventListener('click', function (e) { if (e.target === view) closeItem(); });
+    var t0 = Date.now();
+    /* abaikan "klik hantu" susulan dari ketukan yang sama (iOS), supaya jendela tidak langsung menutup lagi */
+    view.addEventListener('click', function (e) { if (e.target === view && Date.now() - t0 > 450) closeItem(); });
 
     oldFlow = document.body.style.overflow;
     document.body.appendChild(view);
@@ -751,28 +774,39 @@ var EXCLUSIVE = [
       a.target = '_blank'; a.rel = 'noopener noreferrer';
       holder.appendChild(a);
     }
+    function fromDrive() {
+      picture(); /* gambar tampil dulu */
+      listDrive(it.drive).then(function (files) {
+        if (!holder.isConnected) return;
+        var vids = files.filter(function (f) { return /^video\//.test(f.mimeType); });
+        if (!vids.length) { link(); return; }
+        holder.replaceChildren();
+        vids.forEach(function (f) {
+          var fr = document.createElement('iframe');
+          fr.src = 'https://drive.google.com/file/d/' + f.id + '/preview';
+          fr.allow = 'autoplay; fullscreen; picture-in-picture';
+          fr.allowFullscreen = true; fr.title = f.name;
+          media(fr);
+        });
+        link();
+      });
+    }
     if (it.video) {
-      var v = document.createElement('video');
+      var v = document.createElement('video'), failed = false;
       v.controls = true; v.playsInline = true; v.setAttribute('playsinline', '');
-      v.loop = true; v.src = it.video; if (it.thumb) v.poster = it.thumb;
+      v.loop = true; v.preload = 'metadata'; v.src = it.video; if (it.thumb) v.poster = it.thumb;
+      /* format tidak didukung HP tertentu (mis. .mov di Android): pakai Google Drive sebagai cadangan */
+      v.addEventListener('error', function () {
+        if (failed) return; failed = true;
+        if (!holder.isConnected) return;
+        holder.replaceChildren();
+        if (it.drive) fromDrive();
+        else { picture(); holder.appendChild(el('p', 'ex-link', 'Video belum bisa diputar di perangkat ini.')); }
+      });
       media(v); safePlay(v);
       return;
     }
-    picture(); /* gambar tampil dulu */
-    listDrive(it.drive).then(function (files) {
-      if (!holder.isConnected) return;
-      var vids = files.filter(function (f) { return /^video\//.test(f.mimeType); });
-      if (!vids.length) { link(); return; }
-      holder.replaceChildren();
-      vids.forEach(function (f) {
-        var fr = document.createElement('iframe');
-        fr.src = 'https://drive.google.com/file/d/' + f.id + '/preview';
-        fr.allow = 'autoplay; fullscreen; picture-in-picture';
-        fr.allowFullscreen = true; fr.title = f.name;
-        media(fr);
-      });
-      link();
-    });
+    fromDrive();
   }
 })();
 
@@ -782,8 +816,16 @@ var EXCLUSIVE = [
 (function () {
   'use strict';
   if (!document.querySelector('.rm')) return;
-  var KEY = 'bx_nama', nama = '';
+  var KEY = 'bx_nama', SEEN = 'bx_wc_seen', nama = '';
   try { nama = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  /* Layar welcome hanya muncul sekali. Dulu, setiap browser HP memuat ulang tab (misalnya setelah lama di
+     latar belakang) pengunjung kembali ke layar ini. Sekarang dilewati bila: sudah pernah dilihat dalam
+     12 jam terakhir, tab yang sama sedang dimuat ulang, atau pengunjung membuka alamat halaman lain (#order dst). */
+  var seen = 0, alive = false;
+  try { seen = +localStorage.getItem(SEEN) || 0; alive = sessionStorage.getItem('bx_alive') === '1'; } catch (e) {}
+  var hh = location.hash.replace('#', '');
+  if (alive || Date.now() - seen < 12 * 3600e3 || (hh && hh !== 'home' && hh !== 'exclusive')) return;
 
   var jam = new Date().getHours();
   var waktu = jam < 4 ? 'Selamat malam' : jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang'
@@ -811,7 +853,9 @@ var EXCLUSIVE = [
       '<input maxlength="20" placeholder="Nama kamu (opsional)" aria-label="Nama kamu" autocomplete="nickname">' +
       '<button type="submit" class="wc-main">Explore &rarr;</button>' +
       '<button type="button" class="wc-alt">Langsung order</button>' +
-      '<small>Nyalakan volume untuk pengalaman terbaik &middot; v6</small>' +
+      '<div class="wc-g"></div>' +
+      '<small>Nyalakan volume untuk pengalaman terbaik</small>' +
+      '<small class="wc-priv">Nama dan waktu kunjungan dicatat untuk statistik. Email dan foto hanya tersimpan jika kamu memilih masuk dengan Google.</small>' +
       '</div>' +
     '</form>';
 
@@ -826,7 +870,8 @@ var EXCLUSIVE = [
   function tutup(tujuan) {
     if (done) return;
     done = true;
-    try { localStorage.setItem(KEY, input.value.trim()); } catch (e) {}
+    try { localStorage.setItem(KEY, input.value.trim()); localStorage.setItem(SEEN, String(Date.now())); sessionStorage.setItem('bx_alive', '1'); } catch (e) {}
+    if (window.bxVisit) bxVisit.ping(); /* kirim nama yang baru diketik */
     input.blur();
     gate.classList.add('off');
     document.body.style.overflow = lama;
@@ -842,4 +887,11 @@ var EXCLUSIVE = [
 
   document.body.appendChild(gate);
   document.body.style.overflow = 'hidden';
+
+  /* tombol Google (hanya bila googleClientId diisi di config.js); script ux.js dimuat sesudah file ini */
+  setTimeout(function () {
+    var g = gate.querySelector('.wc-g');
+    if (!g) return;
+    if (window.bxVisit && bxVisit.enabled()) bxVisit.mountGoogle(g); else g.remove();
+  }, 60);
 })();
