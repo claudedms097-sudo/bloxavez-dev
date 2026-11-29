@@ -13,5 +13,10 @@ var CONFIG = {
   orderApi: '/api/order',
 
   // Di HP, video preview main otomatis saat kartu ada di tengah layar
-  mobileAutoplay: true
+  mobileAutoplay: true,
+
+  // OPSIONAL: Google OAuth Client ID (Web) supaya pengunjung bisa memilih "Masuk dengan Google".
+  // Kalau diisi, nama + email + foto Google pengunjung tampil di dashboard owner (hanya jika pengunjung setuju).
+  // Kosongkan ('') untuk mematikan. Client ID yang sama juga harus diisi di Vercel sebagai GOOGLE_CLIENT_ID.
+  googleClientId: ''
 };
